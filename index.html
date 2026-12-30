@@ -1,0 +1,2416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROHM BV1LB025EFJ-C — Interactive IPD Workbench</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('bv1lb025_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = saved || (prefersDark ? 'dark' : 'light');
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --foreground: #0f172a;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --card-border: #e2e8f0;
+      --secondary: #f1f5f9;
+      --secondary-foreground: #1e293b;
+      --muted-foreground: #475569;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-2: #059669;
+      --chart-3: #d97706;
+      --chart-4: #7c3aed;
+    }
+    :root[data-theme="dark"] {
+      --background: #0b1120;
+      --foreground: #f1f5f9;
+      --card: #111827;
+      --border: #334155;
+      --card-border: #1e293b;
+      --secondary: #1e293b;
+      --secondary-foreground: #e2e8f0;
+      --muted-foreground: #94a3b8;
+      --primary: #60a5fa;
+      --primary-foreground: #0b1120;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --error: #f87171;
+      --chart-1: #60a5fa;
+      --chart-2: #34d399;
+      --chart-3: #fbbf24;
+      --chart-4: #a78bfa;
+    }
+    body {
+      background-color: var(--background);
+      color: var(--foreground);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    @keyframes flowDash {
+      to { stroke-dashoffset: -28; }
+    }
+    .flow-active {
+      stroke-dasharray: 8 6;
+      animation: flowDash 0.65s linear infinite;
+    }
+    .flow-fast {
+      stroke-dasharray: 8 6;
+      animation: flowDash 0.25s linear infinite;
+    }
+    .tab-btn {
+      transition: all 0.15s ease;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-3 md:p-6 m-0">
+  <div class="max-w-7xl mx-auto space-y-4 min-w-0">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col gap-3">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg md:text-xl font-semibold tracking-tight text-[var(--foreground)]">
+              ROHM BV1LB025EFJ-C — Interactive IPD Workbench
+            </h1>
+            <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--card-border)]">
+              HTSOP-J8 · 25 mΩ · 42–54 V · 220 mJ
+            </span>
+          </div>
+          <p class="text-xs md:text-sm text-[var(--muted-foreground)] mt-1">
+            Zero-to-hero System-to-Silicon guide (BV1LB025EFJ-C, Rev.001, 20.Nov.2020): start from plain-English basics &amp; glossary, then explore live switching, clamp SOA, design flow &amp; audit
+          </p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-[var(--card-border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] whitespace-nowrap">
+            EXP-PAD = OUT · AEC-Q100 G1
+          </span>
+          <button id="themeToggleBtn" type="button" aria-label="Toggle light or dark theme"
+                  class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-[var(--card-border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 whitespace-nowrap cursor-pointer">
+            Dark Mode
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pt-2 border-t border-[var(--card-border)]" id="tabBar">
+        <button data-tab="basics" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border">0. Start Here (Basics)</button>
+        <button data-tab="viz" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border">1. Live Switching &amp; Loss</button>
+        <button data-tab="soa" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border">2. Clamp-Energy &amp; SOA Lab</button>
+        <button data-tab="flow" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border">3. Top-Down Design Flow</button>
+        <button data-tab="ref" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border">4. Datasheet &amp; Thermal Fit</button>
+        <button data-tab="map" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border">5. Safe-Zone Map &amp; Audit</button>
+      </nav>
+    </header>
+
+    <!-- ================================================================ -->
+    <!-- TAB 0: START HERE — ZERO-TO-HERO BASICS & INTERACTIVE GLOSSARY   -->
+    <!-- ================================================================ -->
+    <section id="tab_basics" class="tab-panel space-y-4 min-w-0">
+      <!-- Card A: The 60-Second Story -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm md:text-base font-semibold text-[var(--foreground)]">The 60-Second Story (No Background Needed)</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Four everyday analogies explain almost everything inside this entire automotive fuel-injector chip.</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-[var(--card-border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] whitespace-nowrap">
+            Start here → then Tabs 1–5
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 text-xs">
+          <div class="bg-[var(--secondary)] border border-[var(--card-border)] rounded-xl p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-[var(--primary)]">1. What is an IPD?</span>
+              <span class="font-mono text-[var(--muted-foreground)]">Smart Switch</span>
+            </div>
+            <p class="text-[var(--foreground)] leading-relaxed">
+              A fuel injector is a tiny electromagnet valve (coil). The car computer (<strong>MCU</strong>, 3.3–5 V, a few mA) is too weak to switch 12 V / 1–4 A directly. An <strong>IPD</strong> (Intelligent Power Device) is a tough electronic switch (<strong>LDMOS</strong>) placed on the ground side (<strong>Low-Side</strong>) with built-in bodyguards: <em>Active Clamp</em>, <em>OCP</em>, and <em>Dual TSD</em>.
+            </p>
+          </div>
+
+          <div class="bg-[var(--secondary)] border border-[var(--card-border)] rounded-xl p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-[var(--error)]">2. "Water Hammer" Kick</span>
+              <span class="font-mono text-[var(--muted-foreground)]">V = L·dI/dt</span>
+            </div>
+            <p class="text-[var(--foreground)] leading-relaxed">
+              An injector coil (<strong>L</strong>) hates sudden current drops — just like slamming a fast water tap shut causes a pressure spike in the pipe. Without protection, voltage shoots up and destroys the switch. <strong>Active Clamp (42–54 V)</strong> acts like a pressure-relief valve: it holds the spike safely and burns the coil's stored energy as heat.
+            </p>
+          </div>
+
+          <div class="bg-[var(--secondary)] border border-[var(--card-border)] rounded-xl p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-[var(--chart-3)]">3. "Headroom" Tug-of-War</span>
+              <span class="font-mono text-[var(--muted-foreground)]">V_CL − V_BAT</span>
+            </div>
+            <p class="text-[var(--foreground)] leading-relaxed">
+              While the chip brakes the current at <strong>V<sub>CL</sub> = 42 V</strong>, the car battery (<strong>V<sub>BAT</sub> = 14 V</strong>) keeps pushing from the top! Net braking force is <strong>Headroom = V<sub>CL</sub> − V<sub>BAT</sub></strong>. Smaller headroom means a slower stop, so the battery pumps <em>extra</em> heat into the chip. That is why <strong>42 V (min) runs hotter than 54 V (max)</strong>!
+            </p>
+          </div>
+
+          <div class="bg-[var(--secondary)] border border-[var(--card-border)] rounded-xl p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-[var(--chart-2)]">4. The "Thermal Pipe"</span>
+              <span class="font-mono text-[var(--muted-foreground)]">ΔT = P·θ_JA</span>
+            </div>
+            <p class="text-[var(--foreground)] leading-relaxed">
+              Heat escapes like electric current (like V = I·R). <strong>θ<sub>JA</sub></strong> measures how hard it is for heat to leave the chip into air. A thin 1-layer board (<strong>1s: 121.7 °C/W</strong>) is like a drinking straw; a 4-layer copper board (<strong>2s2p: 23.3 °C/W</strong>) is a wide firehose — letting the <em>same</em> chip handle <strong>5.2× more power</strong>!
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card B: Interactive Feel-the-Physics Mini-Sandbox -->
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        <!-- Left: Headroom Tug-of-War -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold text-[var(--foreground)]">Try It: Headroom Tug-of-War (Why 42 V Heats More Than 54 V)</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">Assume a coil stores <strong>E<sub>mag</sub> = 50 mJ</strong>. Slide V<sub>BAT</sub> up or V<sub>CL</sub> down and watch the extra battery heat grow!</p>
+            </div>
+            <span id="bMult" class="px-2.5 py-1 rounded-lg text-xs font-bold font-mono border border-[var(--card-border)] bg-[var(--secondary)] text-[var(--foreground)] whitespace-nowrap">1.50×</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <label class="space-y-1">
+              <div class="flex justify-between">
+                <span class="text-[var(--foreground)] font-medium">Battery Push (V<sub>BAT</sub>)</span>
+                <span id="bValVbat" class="font-mono tabular-nums text-[var(--muted-foreground)]">14.0 V</span>
+              </div>
+              <input id="bVbat" type="range" min="10" max="24" step="0.5" value="14" class="w-full accent-[var(--primary)] cursor-pointer" />
+            </label>
+            <label class="space-y-1">
+              <div class="flex justify-between">
+                <span class="text-[var(--foreground)] font-medium">Chip Clamp Brake (V<sub>CL</sub>)</span>
+                <span id="bValVcl" class="font-mono tabular-nums text-[var(--muted-foreground)]">42 V</span>
+              </div>
+              <input id="bVcl" type="range" min="42" max="54" step="1" value="42" class="w-full accent-[var(--primary)] cursor-pointer" />
+            </label>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-xs font-mono tabular-nums">
+            <div class="bg-[var(--secondary)] border border-[var(--card-border)] rounded-lg p-2.5">
+              <div class="font-sans text-[var(--muted-foreground)]">Headroom</div>
+              <div id="bHeadroom" class="text-base font-bold text-[var(--foreground)] mt-0.5">28.0 V</div>
+            </div>
+            <div class="bg-[var(--secondary)] border border-[var(--card-border)] rounded-lg p-2.5">
+              <div class="font-sans text-[var(--muted-foreground)]">Coil + Battery Heat</div>
+              <div id="bEcl" class="text-base font-bold text-[var(--foreground)] mt-0.5">75.0 mJ</div>
+            </div>
+            <div class="bg-[var(--secondary)] border border-[var(--card-border)] rounded-lg p-2.5">
+              <div class="font-sans text-[var(--muted-foreground)]">Formula Used</div>
+              <div class="text-xs font-bold text-[var(--primary)] mt-1.5">V_CL / (V_CL−V_BAT)</div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="h-6 rounded-md overflow-hidden flex border border-[var(--card-border)] bg-[var(--secondary)]">
+              <div id="bBarMag" class="h-full transition-all" style="background: var(--chart-2); width: 66.7%;"></div>
+              <div id="bBarBat" class="h-full transition-all" style="background: var(--chart-3); width: 33.3%;"></div>
+            </div>
+            <div class="flex flex-wrap justify-between gap-2 text-xs font-mono tabular-nums text-[var(--muted-foreground)]">
+              <span><strong style="color: var(--chart-2);">■</strong> Coil Energy (E<sub>mag</sub>): 50.0 mJ</span>
+              <span id="bBatLbl"><strong style="color: var(--chart-3);">■</strong> Extra Battery Push (E<sub>bat</sub>): 25.0 mJ</span>
+            </div>
+          </div>
+          <p id="bHeadroomNote" class="text-xs text-[var(--muted-foreground)] leading-relaxed border-t border-[var(--card-border)] pt-2"></p>
+        </div>
+
+        <!-- Right: Thermal Pipe -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold text-[var(--foreground)]">Try It: Thermal Pipe (Why Copper Layers Matter 5.2×)</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">Engine-bay air is hot (<strong>T<sub>A</sub> = 85 °C</strong>). Change the heat power or PCB stack to see chip temperature: <strong>T<sub>j</sub> = 85 °C + P × θ<sub>JA</sub></strong>.</p>
+            </div>
+            <span id="bTjOut" class="px-2.5 py-1 rounded-lg text-xs font-bold font-mono border border-[var(--card-border)] bg-[var(--secondary)] text-[var(--foreground)] whitespace-nowrap">120.0 °C</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <label class="space-y-1">
+              <div class="flex justify-between">
+                <span class="text-[var(--foreground)] font-medium">Average Heat Power (P)</span>
+                <span id="bValPower" class="font-mono tabular-nums text-[var(--muted-foreground)]">1.5 W</span>
+              </div>
+              <input id="bPower" type="range" min="0.5" max="4.0" step="0.1" value="1.5" class="w-full accent-[var(--primary)] cursor-pointer" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-[var(--foreground)] font-medium block">PCB Copper Stack (Datasheet p. 5)</span>
+              <select id="bPcb" class="w-full px-2 py-1 rounded border border-[var(--card-border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] font-mono">
+                <option value="2s2p" selected>2s2p · 4-Layer Firehose (23.3 °C/W)</option>
+                <option value="2s">2s · 2-Layer Medium Pipe (34.0 °C/W)</option>
+                <option value="1s">1s · 1-Layer Thin Straw (121.7 °C/W)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="space-y-1.5 pt-1">
+            <div class="relative h-6 rounded-md overflow-hidden bg-[var(--secondary)] border border-[var(--card-border)]">
+              <div id="bThermBar" class="absolute inset-y-0 left-0 transition-all" style="background: var(--success); width: 60%;"></div>
+              <div class="absolute inset-y-0 border-l-2 border-dashed" style="left: 75%; border-color: var(--warning);"></div>
+              <div class="absolute inset-y-0 border-l-2" style="left: 90%; border-color: var(--error);"></div>
+            </div>
+            <div class="relative h-4 text-xs font-mono text-[var(--muted-foreground)]">
+              <span class="absolute left-0">0°C</span>
+              <span class="absolute -translate-x-1/2" style="left: 42.5%;">85° T_A</span>
+              <span class="absolute -translate-x-1/2 font-semibold" style="left: 75%; color: var(--warning);">150° Op</span>
+              <span class="absolute -translate-x-1/2 font-semibold" style="left: 90%; color: var(--error);">180° TSD</span>
+              <span class="absolute right-0">200°C</span>
+            </div>
+          </div>
+
+          <div id="bThermBreakdown" class="grid grid-cols-3 gap-2 text-xs font-mono tabular-nums">
+            <div class="bg-[var(--secondary)] border border-[var(--card-border)] rounded-lg p-2">
+              <div class="font-sans text-[var(--muted-foreground)]">Starting Air (T<sub>A</sub>)</div>
+              <div class="font-bold text-[var(--foreground)]">85.0 °C</div>
+            </div>
+            <div class="bg-[var(--secondary)] border border-[var(--card-border)] rounded-lg p-2">
+              <div class="font-sans text-[var(--muted-foreground)]">Temp Rise (ΔT)</div>
+              <div id="bDeltaT" class="font-bold text-[var(--foreground)]">+35.0 °C</div>
+            </div>
+            <div class="bg-[var(--secondary)] border border-[var(--card-border)] rounded-lg p-2">
+              <div class="font-sans text-[var(--muted-foreground)]">Max Safe P</div>
+              <div id="bPmax" class="font-bold text-[var(--chart-2)]">2.79 W</div>
+            </div>
+          </div>
+          <p id="bThermNote" class="text-xs text-[var(--muted-foreground)] leading-relaxed border-t border-[var(--card-border)] pt-2"></p>
+        </div>
+      </div>
+
+      <!-- Card C: Interactive 22-Term Glossary Explorer -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm md:text-base font-semibold text-[var(--foreground)]">Every Term Decoded — Where It Comes From &amp; Why It Matters</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Search any acronym, symbol, or datasheet page (e.g., <code>330</code>, <code>Caution</code>, <code>OLD</code>, <code>Foster</code>, <code>mΩ</code>) to decode all 22 terms in plain English.</p>
+          </div>
+          <span id="glossCount" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] whitespace-nowrap">Showing 22 / 22 terms</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-[var(--card-border)]">
+          <input id="glossSearch" type="search" placeholder="Search term, symbol, or page..." class="px-3 py-1.5 rounded-lg text-xs border border-[var(--card-border)] bg-[var(--secondary)] text-[var(--foreground)] min-w-[210px] flex-1 max-w-xs" />
+          <div class="flex flex-wrap items-center gap-1.5" id="glossFilters">
+            <button data-cat="all" class="gloss-cat px-2.5 py-1 rounded-lg text-xs font-medium border">All (22)</button>
+            <button data-cat="basics" class="gloss-cat px-2.5 py-1 rounded-lg text-xs font-medium border">Basics</button>
+            <button data-cat="loss" class="gloss-cat px-2.5 py-1 rounded-lg text-xs font-medium border">Loss</button>
+            <button data-cat="clamp" class="gloss-cat px-2.5 py-1 rounded-lg text-xs font-medium border">Clamp</button>
+            <button data-cat="protect" class="gloss-cat px-2.5 py-1 rounded-lg text-xs font-medium border">Protection</button>
+            <button data-cat="thermal" class="gloss-cat px-2.5 py-1 rounded-lg text-xs font-medium border">Thermal &amp; PCB</button>
+            <button data-cat="audit" class="gloss-cat px-2.5 py-1 rounded-lg text-xs font-medium border">Audit Catch</button>
+          </div>
+        </div>
+
+        <div id="glossGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- Quick Jump Bar -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <span class="text-xs font-medium text-[var(--foreground)]">Ready to see it in action? Pick a lab below:</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <button data-jump="viz" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">Watch It Switch Live (Tab 1) →</button>
+          <button data-jump="soa" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--card-border)]">Clamp SOA Lab (Tab 2)</button>
+          <button data-jump="flow" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--card-border)]">Design Flow (Tab 3)</button>
+          <button data-jump="map" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--card-border)]">Safe-Zone Map &amp; Audit (Tab 5)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 1: LIVE SWITCHING & LOSS VISUALIZER                          -->
+    <!-- ================================================================ -->
+    <section id="tab_viz" class="tab-panel hidden space-y-4 min-w-0">
+      <div class="bg-[var(--secondary)] border border-[var(--card-border)] rounded-xl px-3.5 py-2.5 text-xs text-[var(--muted-foreground)] leading-relaxed">
+        <strong class="text-[var(--foreground)]">What am I looking at?</strong> Think of this as an X-ray of the chip during one fuel-injection pulse. Try clicking <strong>Mode 2 (High-I Clamp)</strong> and switching <strong>V<sub>CL</sub></strong> from <code>42 V → 54 V</code>, or drag the <strong>Scrub</strong> slider to freeze the exact millisecond the Active Clamp turns on!
+      </div>
+      <!-- Scenario & Transport Bar -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-3">
+        <div class="flex flex-wrap items-center gap-2" id="vizScenarios">
+          <span class="text-xs font-medium text-[var(--muted-foreground)] mr-1">Mode:</span>
+          <button data-mode="normal" class="mode-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border">1. Normal PFI (10 mH, 12 Ω)</button>
+          <button data-mode="highi" class="mode-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border">2. High-I Clamp (15 mH, 3.2 Ω → ~3.5 A)</button>
+          <button data-mode="short" class="mode-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border">3. Fig. 20 Short-Circuit (OCP + Dual TSD)</button>
+          <button data-mode="neg" class="mode-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border">4. Fig. 21/22 Negative OUT (&lt; −0.3 V)</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-[var(--card-border)]">
+          <button id="vizPlayBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 whitespace-nowrap">
+            ⏸ Pause
+          </button>
+          <select id="vizSpeed" class="px-2 py-1.5 rounded-lg text-xs bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--card-border)]">
+            <option value="0.25">0.25× Slow-Mo</option>
+            <option value="0.6" selected>0.6× Smooth</option>
+            <option value="1">1× Normal</option>
+            <option value="2">2× Fast</option>
+          </select>
+          <label id="vizVclWrap" class="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)] whitespace-nowrap">
+            V<sub>CL</sub>:
+            <select id="vizVcl" class="px-2 py-1.5 rounded-lg text-xs bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--card-border)] font-mono">
+              <option value="42" selected>42 V (min)</option>
+              <option value="48">48 V (typ)</option>
+              <option value="54">54 V (max)</option>
+            </select>
+          </label>
+          <label id="vizRinWrap" class="hidden flex items-center gap-1.5 text-xs text-[var(--muted-foreground)] whitespace-nowrap">
+            R<sub>IN</sub>:
+            <select id="vizRin" class="px-2 py-1.5 rounded-lg text-xs bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--card-border)] font-mono">
+              <option value="0">0 Ω (None)</option>
+              <option value="330" selected>330 Ω (Rec.)</option>
+              <option value="1000">1 kΩ</option>
+            </select>
+          </label>
+          <div class="flex-1 min-w-[160px] flex items-center gap-2">
+            <span class="text-xs text-[var(--muted-foreground)] whitespace-nowrap">Scrub:</span>
+            <input id="vizScrub" type="range" min="0" max="1000" value="0" class="w-full accent-[var(--primary)] cursor-pointer" />
+            <span id="vizTimeLabel" class="text-xs font-mono tabular-nums text-[var(--foreground)] whitespace-nowrap w-16 text-right">0.00 ms</span>
+          </div>
+          <span id="vizPhaseBadge" class="px-2.5 py-1 rounded-md text-xs font-semibold border whitespace-nowrap">
+            STANDBY (OFF)
+          </span>
+        </div>
+      </div>
+
+      <!-- Schematic + Oscilloscope Grid -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+        <!-- Animated SVG Die Schematic -->
+        <div class="xl:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-col gap-2 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold text-[var(--foreground)]">Live Internal IPD Schematic &amp; Thermal State</h2>
+            <span id="svgTempChip" class="text-xs font-mono tabular-nums px-2 py-0.5 rounded border border-[var(--card-border)] bg-[var(--secondary)] text-[var(--foreground)]">ΔTj = 0 °C</span>
+          </div>
+          <div class="w-full overflow-x-auto flex-1 flex items-center justify-center">
+            <svg id="ipdSvg" viewBox="0 0 600 370" class="w-full h-auto block" style="max-height: 360px;">
+              <!-- IC Outer Boundary -->
+              <rect x="135" y="75" width="385" height="245" rx="12" fill="none" stroke="var(--border)" stroke-width="2" stroke-dasharray="6 4"/>
+              <text x="150" y="96" font-size="12" font-weight="600" fill="var(--muted-foreground)" font-family="ui-monospace, monospace">BV1LB025EFJ-C (Monolithic BCD Die)</text>
+
+              <!-- External V_BAT & Load -->
+              <text x="382" y="20" font-size="12" font-weight="600" fill="var(--foreground)" text-anchor="middle" font-family="ui-monospace, monospace">V_BAT</text>
+              <line x1="352" y1="26" x2="412" y2="26" stroke="var(--foreground)" stroke-width="2.5"/>
+              <line x1="382" y1="26" x2="382" y2="38" stroke="var(--foreground)" stroke-width="2"/>
+              <rect id="svgLoadBox" x="336" y="38" width="92" height="26" rx="5" fill="var(--secondary)" stroke="var(--border)" stroke-width="1.5"/>
+              <text id="svgLoadText" x="382" y="55" font-size="12" fill="var(--foreground)" text-anchor="middle" font-family="ui-monospace, monospace">L + R Load</text>
+
+              <!-- Main Power Path: Load -> EXP-PAD (OUT) -> Drain -->
+              <line id="pathMainTop" x1="382" y1="64" x2="382" y2="112" stroke="var(--muted-foreground)" stroke-width="3"/>
+              <!-- EXP-PAD (OUT) Pin -->
+              <rect x="342" y="69" width="80" height="16" rx="3" fill="var(--card)" stroke="var(--chart-1)" stroke-width="1.5"/>
+              <text x="382" y="81" font-size="12" font-weight="600" fill="var(--chart-1)" text-anchor="middle" font-family="ui-monospace, monospace">OUT PAD</text>
+
+              <!-- Drain Bus inside IC -->
+              <line id="pathDrainBus" x1="382" y1="112" x2="452" y2="112" stroke="var(--muted-foreground)" stroke-width="2.5"/>
+              <line x1="382" y1="112" x2="382" y2="152" stroke="var(--muted-foreground)" stroke-width="2.5"/>
+              <line id="pathClampBranch" x1="452" y1="112" x2="452" y2="210" stroke="var(--muted-foreground)" stroke-width="2"/>
+
+              <!-- Active Clamp Zener Stack Box -->
+              <rect id="boxClamp" x="418" y="132" width="86" height="58" rx="7" fill="var(--secondary)" stroke="var(--border)" stroke-width="1.8"/>
+              <text x="461" y="153" font-size="12" font-weight="600" fill="var(--foreground)" text-anchor="middle">Active</text>
+              <text x="461" y="168" font-size="12" font-weight="600" fill="var(--foreground)" text-anchor="middle">Clamp</text>
+              <text x="461" y="183" font-size="12" fill="var(--muted-foreground)" text-anchor="middle" font-family="ui-monospace, monospace">42–54 V</text>
+              <!-- Clamp Gate-Pull-Up path -->
+              <path id="pathClampGate" d="M 418 162 L 325 162 L 325 190" fill="none" stroke="var(--muted-foreground)" stroke-width="2"/>
+              <line id="pathClampDrop" x1="452" y1="190" x2="452" y2="210" stroke="var(--muted-foreground)" stroke-width="2"/>
+              <line x1="452" y1="210" x2="382" y2="210" stroke="var(--muted-foreground)" stroke-width="1.5" stroke-dasharray="3 3"/>
+
+              <!-- Power LDMOS Die Box (color glows with T_MOS!) -->
+              <rect id="boxMos" x="328" y="152" width="76" height="106" rx="8" fill="var(--secondary)" stroke="var(--border)" stroke-width="2.2"/>
+              <text x="366" y="178" font-size="12" font-weight="700" fill="var(--foreground)" text-anchor="middle">LDMOS</text>
+              <text x="366" y="196" font-size="12" fill="var(--foreground)" text-anchor="middle" font-family="ui-monospace, monospace">25 mΩ</text>
+              <text id="svgMosTemp" x="366" y="218" font-size="12" font-weight="700" fill="var(--foreground)" text-anchor="middle" font-family="ui-monospace, monospace">25°C</text>
+              <text id="svgMosPower" x="366" y="238" font-size="12" fill="var(--muted-foreground)" text-anchor="middle" font-family="ui-monospace, monospace">0.0 W</text>
+
+              <!-- Source to GND Path -->
+              <line id="pathMainBot" x1="382" y1="258" x2="382" y2="335" stroke="var(--muted-foreground)" stroke-width="3"/>
+              <!-- GND Pin & Symbol -->
+              <rect x="342" y="311" width="80" height="18" rx="3" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+              <text x="382" y="324" font-size="12" font-weight="600" fill="var(--foreground)" text-anchor="middle" font-family="ui-monospace, monospace">GND 5–8</text>
+              <line x1="364" y1="335" x2="400" y2="335" stroke="var(--foreground)" stroke-width="2.5"/>
+              <line x1="371" y1="341" x2="393" y2="341" stroke="var(--foreground)" stroke-width="2"/>
+              <line x1="378" y1="347" x2="386" y2="347" stroke="var(--foreground)" stroke-width="1.5"/>
+
+              <!-- IN Pin + External 330 Ω Resistor + MCU -->
+              <rect x="12" y="176" width="52" height="36" rx="6" fill="var(--secondary)" stroke="var(--border)" stroke-width="1.5"/>
+              <text x="38" y="198" font-size="12" font-weight="600" fill="var(--foreground)" text-anchor="middle">MCU</text>
+              <line id="pathInWire" x1="64" y1="194" x2="152" y2="194" stroke="var(--muted-foreground)" stroke-width="2.5"/>
+              <rect id="svgRinBox" x="74" y="182" width="46" height="24" rx="4" fill="var(--card)" stroke="var(--warning)" stroke-width="1.5"/>
+              <text id="svgRinText" x="97" y="198" font-size="12" fill="var(--warning)" text-anchor="middle" font-family="ui-monospace, monospace">330Ω</text>
+              <rect x="126" y="178" width="28" height="32" rx="3" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+              <text x="140" y="198" font-size="12" font-weight="600" fill="var(--foreground)" text-anchor="middle" font-family="ui-monospace, monospace">IN</text>
+              <text id="svgIin" x="98" y="172" font-size="12" fill="var(--muted-foreground)" text-anchor="middle" font-family="ui-monospace, monospace">I_IN: 0µA</text>
+
+              <!-- Gate Control Block -->
+              <rect id="boxGate" x="234" y="170" width="76" height="54" rx="7" fill="var(--secondary)" stroke="var(--border)" stroke-width="1.8"/>
+              <text x="272" y="191" font-size="12" font-weight="600" fill="var(--foreground)" text-anchor="middle">Gate Ctrl</text>
+              <text x="272" y="209" font-size="12" fill="var(--muted-foreground)" text-anchor="middle" font-family="ui-monospace, monospace">0.3 V/µs</text>
+              <line id="pathGateDrive" x1="310" y1="197" x2="328" y2="197" stroke="var(--muted-foreground)" stroke-width="2.5"/>
+              <line x1="154" y1="194" x2="234" y2="194" stroke="var(--muted-foreground)" stroke-width="2"/>
+
+              <!-- Dual TSD Block -->
+              <rect id="boxTsd" x="170" y="110" width="126" height="44" rx="7" fill="var(--secondary)" stroke="var(--border)" stroke-width="1.8"/>
+              <text x="233" y="129" font-size="12" font-weight="600" fill="var(--foreground)" text-anchor="middle">Dual TSD™</text>
+              <text id="svgTsdText" x="233" y="145" font-size="12" fill="var(--muted-foreground)" text-anchor="middle" font-family="ui-monospace, monospace">180° / Δ75°</text>
+              <line x1="272" y1="154" x2="272" y2="170" stroke="var(--muted-foreground)" stroke-width="1.8"/>
+
+              <!-- OCP Block -->
+              <rect id="boxOcp" x="170" y="238" width="126" height="44" rx="7" fill="var(--secondary)" stroke="var(--border)" stroke-width="1.8"/>
+              <text x="233" y="257" font-size="12" font-weight="600" fill="var(--foreground)" text-anchor="middle">OCP Sense</text>
+              <text x="233" y="273" font-size="12" fill="var(--muted-foreground)" text-anchor="middle" font-family="ui-monospace, monospace">50 A typ</text>
+              <line x1="272" y1="224" x2="272" y2="238" stroke="var(--muted-foreground)" stroke-width="1.8"/>
+              <path d="M 328 242 L 296 242" fill="none" stroke="var(--muted-foreground)" stroke-width="1.5" stroke-dasharray="3 2"/>
+
+              <!-- Parasitic BJT Path (Fig. 21/22 Negative OUT) -->
+              <g id="groupParasitic" opacity="0.28">
+                <path id="pathParasitic" d="M 140 210 L 140 298 L 492 298 L 492 112 L 452 112" fill="none" stroke="var(--error)" stroke-width="2.5"/>
+                <rect x="200" y="286" width="142" height="24" rx="4" fill="var(--card)" stroke="var(--error)" stroke-width="1.5"/>
+                <text x="271" y="302" font-size="12" font-weight="600" fill="var(--error)" text-anchor="middle" font-family="ui-monospace, monospace">Parasitic BJT Path</text>
+              </g>
+
+              <!-- Live Readout Pills on Right -->
+              <rect x="444" y="236" width="144" height="72" rx="8" fill="var(--card)" stroke="var(--card-border)" stroke-width="1.5"/>
+              <text id="svgVout" x="456" y="256" font-size="12" font-weight="600" fill="var(--chart-1)" font-family="ui-monospace, monospace">V_OUT: 13.5 V</text>
+              <text id="svgIout" x="456" y="276" font-size="12" font-weight="600" fill="var(--chart-2)" font-family="ui-monospace, monospace">I_OUT: 0.00 A</text>
+              <text id="svgTamb" x="456" y="296" font-size="12" fill="var(--muted-foreground)" font-family="ui-monospace, monospace">T_AMB: 25 °C</text>
+
+              <!-- Caution 3 Badge inside SVG (lights up during Active Clamp!) -->
+              <g id="svgCautionBadge" opacity="0">
+                <rect x="148" y="292" width="214" height="22" rx="4" fill="var(--error)"/>
+                <text x="255" y="307" font-size="12" font-weight="700" fill="var(--primary-foreground)" text-anchor="middle">TSD DISABLED DURING CLAMP</text>
+              </g>
+            </svg>
+          </div>
+          <p id="vizCaption" class="text-xs leading-relaxed text-[var(--foreground)] bg-[var(--secondary)] border border-[var(--card-border)] rounded-lg p-2.5">
+            Press Play or drag the scrubber to inspect every phase of the BV1LB025EFJ-C switching cycle.
+          </p>
+        </div>
+
+        <!-- Synchronized Oscilloscope Canvas -->
+        <div class="xl:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-col gap-2 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold text-[var(--foreground)]">Synchronized Scope Waveforms</h2>
+            <div class="flex flex-wrap items-center gap-2.5 text-xs font-mono">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm" style="background: var(--chart-1);"></span>V<sub>OUT</sub></span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm" style="background: var(--chart-2);"></span>I<sub>OUT</sub></span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm" style="background: var(--chart-3);"></span>P<sub>loss</sub></span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm" style="background: var(--chart-4);"></span>T<sub>MOS</sub></span>
+            </div>
+          </div>
+          <div class="w-full overflow-x-auto flex-1">
+            <canvas id="vizScopeCanvas" class="w-full block" style="height: 330px;"></canvas>
+          </div>
+          <!-- Cycle Loss Breakdown Bar -->
+          <div class="space-y-1.5 pt-2 border-t border-[var(--card-border)]">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-medium text-[var(--foreground)]">Per-Cycle Silicon Loss Breakdown</span>
+              <span id="vizLossTotal" class="font-mono tabular-nums text-[var(--muted-foreground)]">—</span>
+            </div>
+            <div class="h-5 rounded-md overflow-hidden flex border border-[var(--card-border)]">
+              <div id="vizBarSw" class="h-full transition-all" style="background: var(--chart-3);"></div>
+              <div id="vizBarCnd" class="h-full transition-all" style="background: var(--chart-2);"></div>
+              <div id="vizBarCl" class="h-full transition-all" style="background: var(--error);"></div>
+            </div>
+            <div id="vizLossLegend" class="flex flex-wrap gap-x-4 gap-y-1 text-xs font-mono tabular-nums text-[var(--muted-foreground)]"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 2: CLAMP-ENERGY & THERMAL SOA LAB                            -->
+    <!-- ================================================================ -->
+    <section id="tab_soa" class="tab-panel hidden space-y-4 min-w-0">
+      <div class="bg-[var(--secondary)] border border-[var(--card-border)] rounded-xl px-3.5 py-2.5 text-xs text-[var(--muted-foreground)] leading-relaxed">
+        <strong class="text-[var(--foreground)]">What am I looking at?</strong> This is the chip's stress-test lab: move sliders on the left to see if your coil pulse stays safely inside <strong>Fig. 1 E<sub>AS</sub></strong> (energy limit) and below <strong>150 °C</strong>. Try clicking <strong>PFI Nominal</strong> vs. <strong>Triple Worst</strong>, then toggle <strong>PCB Stack</strong> from <code>2s2p → 1s</code>!
+      </div>
+      <!-- Caution 3 Banner -->
+      <div class="rounded-xl border border-[var(--error)] bg-[var(--card)] p-3 text-xs flex flex-wrap items-center justify-between gap-2">
+        <span class="text-[var(--foreground)]">
+          <strong class="text-[var(--error)]">Datasheet Caution 3 (p. 4 &amp; p. 19):</strong>
+          When the Active Clamp operates, <strong>Dual TSD does NOT work</strong>. You must keep single-pulse E<sub>CL</sub> below <strong>Figure 1 E<sub>AS</sub></strong> (220 mJ @ 4 A, 25 °C · 140 mJ @ 4 A, 150 °C).
+        </span>
+        <div id="soaVerdict" class="px-2.5 py-1 rounded-lg text-xs font-semibold border whitespace-nowrap">—</div>
+      </div>
+
+      <!-- Presets -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-wrap items-center gap-2">
+        <span class="text-xs font-medium text-[var(--muted-foreground)] mr-1">Presets:</span>
+        <button data-preset="pfi" class="soa-preset px-2.5 py-1 rounded-lg text-xs font-medium border border-[var(--card-border)] bg-[var(--secondary)] text-[var(--secondary-foreground)]">PFI Nominal (10 mH, 12 Ω)</button>
+        <button data-preset="highi" class="soa-preset px-2.5 py-1 rounded-lg text-xs font-medium border border-[var(--card-border)] bg-[var(--secondary)] text-[var(--secondary-foreground)]">High-I Solenoid (15 mH, 3.2 Ω)</button>
+        <button data-preset="triple" class="soa-preset px-2.5 py-1 rounded-lg text-xs font-medium border border-[var(--card-border)] bg-[var(--secondary)] text-[var(--secondary-foreground)]">Triple Worst (18 V, −40 °C)</button>
+        <button data-preset="hotrpm" class="soa-preset px-2.5 py-1 rounded-lg text-xs font-medium border border-[var(--card-border)] bg-[var(--secondary)] text-[var(--secondary-foreground)]">High-RPM Hot (9k, 125 °C)</button>
+      </div>
+
+      <!-- KPIs -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+          <div class="text-xs text-[var(--muted-foreground)]">Clamp Energy E<sub>CL</sub> vs. Fig. 1 E<sub>AS</sub></div>
+          <div id="soaKpiEcl" class="text-xl font-bold font-mono tabular-nums mt-1">—</div>
+          <div id="soaKpiEclSub" class="text-xs text-[var(--muted-foreground)] font-mono tabular-nums mt-0.5">—</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+          <div class="text-xs text-[var(--muted-foreground)]">Demag Time / Peak I<sub>0</sub></div>
+          <div id="soaKpiDem" class="text-xl font-bold font-mono tabular-nums mt-1">—</div>
+          <div id="soaKpiDemSub" class="text-xs text-[var(--muted-foreground)] font-mono tabular-nums mt-0.5">—</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+          <div class="text-xs text-[var(--muted-foreground)]">Peak Power / Battery Factor</div>
+          <div id="soaKpiPpk" class="text-xl font-bold font-mono tabular-nums mt-1">—</div>
+          <div id="soaKpiPpkSub" class="text-xs text-[var(--muted-foreground)] font-mono tabular-nums mt-0.5">—</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+          <div class="text-xs text-[var(--muted-foreground)]">Peak T<sub>j</sub> (4-Stage Foster p. 8)</div>
+          <div id="soaKpiTj" class="text-xl font-bold font-mono tabular-nums mt-1">—</div>
+          <div id="soaKpiTjSub" class="text-xs text-[var(--muted-foreground)] font-mono tabular-nums mt-0.5">—</div>
+        </div>
+      </div>
+
+      <!-- Live Thermal Thermometer Bar (0..200 °C) -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-semibold text-[var(--foreground)]">Live Junction Thermal Budget (0 → 200 °C)</span>
+          <span id="soaThermLegend" class="font-mono tabular-nums text-[var(--muted-foreground)]">T_A: — · T_j,avg: — · T_j,peak: —</span>
+        </div>
+        <div class="relative h-6 rounded-md overflow-hidden bg-[var(--secondary)] border border-[var(--card-border)]">
+          <div id="thermTa" class="absolute inset-y-0 left-0 transition-all" style="background: var(--chart-1); opacity: 0.45;"></div>
+          <div id="thermAvg" class="absolute inset-y-0 transition-all" style="background: var(--chart-3); opacity: 0.78;"></div>
+          <div id="thermPk" class="absolute inset-y-0 transition-all" style="background: var(--error); opacity: 0.9;"></div>
+          <!-- 150 °C Op Max marker (75%) -->
+          <div class="absolute inset-y-0 border-l-2 border-dashed" style="left: 75%; border-color: var(--warning);"></div>
+          <!-- 180 °C TSD marker (90%) -->
+          <div class="absolute inset-y-0 border-l-2" style="left: 90%; border-color: var(--error);"></div>
+        </div>
+        <div class="relative h-4 text-xs font-mono text-[var(--muted-foreground)]">
+          <span class="absolute left-0">0°C</span>
+          <span class="absolute -translate-x-1/2" style="left: 25%;">50°C</span>
+          <span class="absolute -translate-x-1/2" style="left: 50%;">100°C</span>
+          <span class="absolute -translate-x-1/2 font-semibold" style="left: 75%; color: var(--warning);">150° Op</span>
+          <span class="absolute -translate-x-1/2 font-semibold" style="left: 90%; color: var(--error);">180° TSD</span>
+          <span class="absolute right-0">200°C</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+        <!-- Controls -->
+        <aside class="xl:col-span-4 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3.5">
+          <h2 class="text-sm font-semibold text-[var(--foreground)]">Parameters (BV1LB025EFJ-C)</h2>
+          <div id="soaSliders" class="space-y-3"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 xl:grid-cols-1 gap-2.5 pt-2 border-t border-[var(--card-border)] text-xs">
+            <label class="flex items-center justify-between gap-2">
+              <span class="text-[var(--muted-foreground)]">V<sub>OUT(CL)</sub> Corner</span>
+              <select id="soaVcl" class="px-2 py-1 rounded border border-[var(--card-border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] font-mono">
+                <option value="min" selected>42 V (min)</option>
+                <option value="typ">48 V (typ)</option>
+                <option value="max">54 V (max)</option>
+              </select>
+            </label>
+            <label class="flex items-center justify-between gap-2">
+              <span class="text-[var(--muted-foreground)]">PCB Stack (p. 5)</span>
+              <select id="soaPcb" class="px-2 py-1 rounded border border-[var(--card-border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] font-mono">
+                <option value="2s2p" selected>2s2p (23.3 °C/W)</option>
+                <option value="2s">2s (34.0 °C/W)</option>
+                <option value="1s">1s (121.7 °C/W)</option>
+              </select>
+            </label>
+            <label class="flex items-center justify-between gap-2">
+              <span class="text-[var(--muted-foreground)]">R<sub>DS(on)</sub> Corner</span>
+              <select id="soaRds" class="px-2 py-1 rounded border border-[var(--card-border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] font-mono">
+                <option value="typ" selected>Typ (25→44 mΩ)</option>
+                <option value="max">Max (32.5→62.5 mΩ)</option>
+              </select>
+            </label>
+          </div>
+        </aside>
+
+        <!-- Charts -->
+        <div class="xl:col-span-8 space-y-4 min-w-0">
+          <!-- Chart A: Digitized Fig 1 -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-semibold text-[var(--foreground)]">Digitized Figure 1: E<sub>AS</sub> vs. I<sub>OUT(START)</sub> (p. 4)</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Log-Y (1–1000 mJ) across 0.5–5.5 A with live interpolated E<sub>AS</sub> ceiling at your current T<sub>j,avg</sub></p>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 text-xs font-mono">
+                <span class="flex items-center gap-1"><span class="w-3 h-0.5 inline-block" style="background: var(--foreground);"></span>25 °C</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-0.5 border-t-2 border-dashed inline-block" style="border-color: var(--chart-3);"></span>Current T<sub>j</sub></span>
+                <span class="flex items-center gap-1"><span class="w-3 h-0.5 border-t-2 border-dashed inline-block" style="border-color: var(--chart-1);"></span>150 °C</span>
+              </div>
+            </div>
+            <canvas id="fig1Canvas" class="w-full block" style="height: 270px;"></canvas>
+          </div>
+
+          <!-- Chart B: E_CL vs V_BAT Headroom -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-semibold text-[var(--foreground)]">Clamp Energy E<sub>CL</sub> vs. Battery Voltage V<sub>BAT</sub> (Headroom V<sub>CL</sub> − V<sub>BAT</sub>)</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Exact BV1LB025EFJ-C clamp spread: 42 V (min) / 48 V (typ) / 54 V (max) vs. Fig. 1 E<sub>AS</sub></p>
+              </div>
+              <div class="flex items-center gap-3 text-xs font-mono">
+                <span class="flex items-center gap-1"><span class="w-3 h-0.5 inline-block" style="background: var(--error);"></span>42 V</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-0.5 inline-block" style="background: var(--chart-1);"></span>48 V</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-0.5 inline-block" style="background: var(--chart-2);"></span>54 V</span>
+              </div>
+            </div>
+            <canvas id="headroomCanvas" class="w-full block" style="height: 250px;"></canvas>
+          </div>
+
+          <!-- Energy & Loss Accounting -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <div class="text-xs font-semibold text-[var(--foreground)]">Energy Balance (E<sub>mag</sub> + E<sub>bat</sub> = E<sub>CL</sub> + E<sub>R</sub>)</div>
+              <div id="soaEnergyBar" class="space-y-1.5 text-xs font-mono tabular-nums"></div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-xs font-semibold text-[var(--foreground)]">Per-Cycle Loss Share (Switching / Conduction / Clamp)</div>
+              <div id="soaLossBar" class="space-y-1.5 text-xs font-mono tabular-nums"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 3: INTERACTIVE TOP-DOWN ANALOG VLSI DESIGN FLOW              -->
+    <!-- ================================================================ -->
+    <section id="tab_flow" class="tab-panel hidden space-y-4 min-w-0">
+      <div class="bg-[var(--secondary)] border border-[var(--card-border)] rounded-xl px-3.5 py-2.5 text-xs text-[var(--muted-foreground)] leading-relaxed">
+        <strong class="text-[var(--foreground)]">What am I looking at?</strong> This shows the exact recipe chip architects use to size a power chip before drawing a single transistor: start with how much heat fits in the package (<strong>P<sub>max</sub></strong>), compute allowed resistance (<strong>P = I²R</strong>), then check if <strong>Clamp Energy</strong> forces the silicon to grow bigger! Try changing <strong>Engine RPM</strong> from <code>2000 → 8000</code>.
+      </div>
+      <!-- Editable Flow Inputs -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div>
+          <h2 class="text-sm font-semibold text-[var(--foreground)]">Interactive 6-Step Top-Down IPD Design Flow (Power Budget → Silicon)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Adjust the system targets below and click any stage to trace how senior Analog VLSI architects derive R<sub>DS(on)</sub>, LDMOS area, clamp SOA, and protection thresholds
+          </p>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-9 gap-2.5 text-xs" id="flowInputs"></div>
+        <!-- Live Power-Budget Split Bar -->
+        <div class="pt-3 border-t border-[var(--card-border)] space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-semibold text-[var(--foreground)]">Live Power Budget Usage (P<sub>cond</sub> + P<sub>clamp</sub> vs. P<sub>max</sub>)</span>
+            <span id="flowBudgetText" class="font-mono tabular-nums text-[var(--muted-foreground)]">—</span>
+          </div>
+          <div class="relative h-5 rounded-md overflow-hidden flex bg-[var(--secondary)] border border-[var(--card-border)]">
+            <div id="flowBarCond" class="h-full transition-all" style="background: var(--chart-2);"></div>
+            <div id="flowBarClamp" class="h-full transition-all" style="background: var(--error);"></div>
+          </div>
+          <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs font-mono tabular-nums text-[var(--muted-foreground)]" id="flowBudgetLegend"></div>
+        </div>
+      </div>
+
+      <!-- 6-Step Interactive Pipeline -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="flowCards"></div>
+
+      <!-- Selected Step Detail Panel -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 md:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-2">
+          <h3 id="flowDetailTitle" class="text-sm md:text-base font-semibold text-[var(--foreground)]">Step Detail</h3>
+          <span id="flowDiagnosisBadge" class="px-2.5 py-1 rounded-lg text-xs font-semibold border">—</span>
+        </div>
+        <div id="flowDetailBody" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs leading-relaxed"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 4: DATASHEET VERIFICATION & THERMAL FIT                      -->
+    <!-- ================================================================ -->
+    <section id="tab_ref" class="tab-panel hidden space-y-4 min-w-0">
+      <div class="bg-[var(--secondary)] border border-[var(--card-border)] rounded-xl px-3.5 py-2.5 text-xs text-[var(--muted-foreground)] leading-relaxed">
+        <strong class="text-[var(--foreground)]">What am I looking at?</strong> The plot proves how fast heat escapes from the tiny silicon hotspot into the room for short pulses (0.1 ms) vs. steady DC (1000 s) — matching <strong>Page 8</strong> of the datasheet. Notice all 3 PCB boards look the same for super-short spikes, then split dramatically after 1 second!
+      </div>
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <!-- Page 8 Zth Plot -->
+        <div class="xl:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-[var(--foreground)]">Page 8 Transient Thermal Resistance Z<sub>θJA</sub>(t) — 4-Stage Foster Fit</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Log-log plot from 0.1 ms to 1000 s matching datasheet curves (1s=121.7, 2s=34.0, 2s2p=23.3 °C/W)</p>
+            </div>
+            <div class="flex items-center gap-3 text-xs font-mono">
+              <span class="flex items-center gap-1"><span class="w-3 h-0.5 inline-block" style="background: var(--error);"></span>1s</span>
+              <span class="flex items-center gap-1"><span class="w-3 h-0.5 inline-block" style="background: var(--foreground);"></span>2s</span>
+              <span class="flex items-center gap-1"><span class="w-3 h-0.5 inline-block" style="background: var(--chart-2);"></span>2s2p</span>
+            </div>
+          </div>
+          <canvas id="zthCanvas" class="w-full block" style="height: 290px;"></canvas>
+        </div>
+
+        <!-- Verified Specs Table -->
+        <div class="xl:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2 overflow-x-auto min-w-0">
+          <h2 class="text-sm font-semibold text-[var(--foreground)]">Verified BV1LB025EFJ-C Datasheet Parameters</h2>
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--card-border)] text-left text-[var(--muted-foreground)]">
+                <th class="py-1.5 pr-2">Parameter</th>
+                <th class="py-1.5 pr-2">Value (Min / Typ / Max)</th>
+                <th class="py-1.5">Citation</th>
+              </tr>
+            </thead>
+            <tbody class="font-mono tabular-nums divide-y divide-[var(--card-border)]">
+              <tr><td class="py-1.5 pr-2 font-sans">R<sub>DS(on)</sub> @ 25 °C</td><td class="py-1.5 pr-2">— / 25.0 / 32.5 mΩ</td><td class="py-1.5 font-sans text-[var(--muted-foreground)]">p. 9, Fig. 6</td></tr>
+              <tr><td class="py-1.5 pr-2 font-sans">R<sub>DS(on)</sub> @ 150 °C</td><td class="py-1.5 pr-2">— / 44.0 / 62.5 mΩ</td><td class="py-1.5 font-sans text-[var(--muted-foreground)]">p. 9, Fig. 6</td></tr>
+              <tr><td class="py-1.5 pr-2 font-sans">V<sub>OUT(CL)</sub> Active Clamp</td><td class="py-1.5 pr-2">42 / 48 / 54 V</td><td class="py-1.5 font-sans text-[var(--muted-foreground)]">p. 9, Fig. 8</td></tr>
+              <tr><td class="py-1.5 pr-2 font-sans">E<sub>AS</sub> (I<sub>OUT</sub> = 4 A)</td><td class="py-1.5 pr-2">220 mJ (25 °C) · 140 mJ (150 °C)</td><td class="py-1.5 font-sans text-[var(--muted-foreground)]">p. 4, Fig. 1</td></tr>
+              <tr><td class="py-1.5 pr-2 font-sans">I<sub>OUT(LIM)</sub> OCP</td><td class="py-1.5 pr-2">35 / 50 / 65 A</td><td class="py-1.5 font-sans text-[var(--muted-foreground)]">p. 9, Fig. 17</td></tr>
+              <tr><td class="py-1.5 pr-2 font-sans">Absolute TSD / Rel</td><td class="py-1.5 pr-2">180 °C / 160 °C (hys 20 °C)</td><td class="py-1.5 font-sans text-[var(--muted-foreground)]">p. 9, Fig. 20</td></tr>
+              <tr><td class="py-1.5 pr-2 font-sans">Dynamic ΔTj / Rel</td><td class="py-1.5 pr-2">75 °C / 45 °C (hys 30 °C)</td><td class="py-1.5 font-sans text-[var(--muted-foreground)]">p. 9, Fig. 20</td></tr>
+              <tr><td class="py-1.5 pr-2 font-sans">t<sub>ON</sub> / t<sub>OFF</sub></td><td class="py-1.5 pr-2">50 (100) µs / 60 (120) µs</td><td class="py-1.5 font-sans text-[var(--muted-foreground)]">p. 9, Fig. 18</td></tr>
+              <tr><td class="py-1.5 pr-2 font-sans">SR<sub>ON</sub> / SR<sub>OFF</sub></td><td class="py-1.5 pr-2">0.3 (0.6) V/µs</td><td class="py-1.5 font-sans text-[var(--muted-foreground)]">p. 9, Figs. 13–16</td></tr>
+              <tr><td class="py-1.5 pr-2 font-sans">I<sub>IN(H1)</sub> / I<sub>IN(H2)</sub></td><td class="py-1.5 pr-2">85 (170) µA / 1000 µA max</td><td class="py-1.5 font-sans text-[var(--muted-foreground)]">p. 9 (Fault!)</td></tr>
+              <tr><td class="py-1.5 pr-2 font-sans">I<sub>OUT(L)</sub> @ 18 V, 150 °C</td><td class="py-1.5 pr-2">— / 2.5 / 50.0 µA</td><td class="py-1.5 font-sans text-[var(--muted-foreground)]">p. 9, Fig. 7</td></tr>
+              <tr><td class="py-1.5 pr-2 font-sans">θ<sub>JA</sub> (1s / 2s / 2s2p)</td><td class="py-1.5 pr-2">121.7 / 34.0 / 23.3 °C/W</td><td class="py-1.5 font-sans text-[var(--muted-foreground)]">p. 5–7</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 4 Silicon Findings -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1.5">
+          <div class="text-xs font-bold text-[var(--error)]">1. TSD Off During Clamp (p. 4 / 19)</div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">Caution 3 explicitly warns that <strong>Dual TSD does not operate during active clamping</strong>. Clamp energy relies strictly on LDMOS SOA and Figure 1 E<sub>AS</sub>—never assume TSD saves an overloaded inductor turn-off.</p>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1.5">
+          <div class="text-xs font-bold text-[var(--chart-1)]">2. Parasitic BJT &amp; 330 Ω (p. 20)</div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">If OUT dips below <strong>−0.3 V</strong>, a parasitic NPN (N+sub/N-epi/P−/N+) pulls current straight from the MCU's IN pin (Figs. 21–22). Add a <strong>≥ 330 Ω</strong> resistor in series with IN if negative ringing is possible.</p>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1.5">
+          <div class="text-xs font-bold text-[var(--chart-3)]">3. Implicit Fault Flag via I<sub>IN</sub> (p. 9)</div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">Even though HTSOP-J8 has no ST pin, normal ON current is <strong>I<sub>IN(H1)</sub> = 85 µA</strong> while OCP/TSD raises it to <strong>I<sub>IN(H2)</sub> ≤ 1000 µA</strong>—a clever pin-saving diagnostic hook! Note that <strong>OLD is absent</strong> on this IC.</p>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1.5">
+          <div class="text-xs font-bold text-[var(--chart-2)]">4. EXP-PAD = OUT &amp; Vias (p. 3, 6–7)</div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">The exposed pad carries the <strong>OUT drain voltage</strong> (not GND!), switching to 42–54 V. Thermal vias (1.2 mm pitch / 0.3 mm Ø) drop θ<sub>JA</sub> 5.2× (121.7 → 23.3 °C/W), while GND 5–8 need a star connection (Note 2).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 5: 2D SAFE-ZONE MAP & CROSS-PAGE DATASHEET AUDIT             -->
+    <!-- ================================================================ -->
+    <section id="tab_map" class="tab-panel hidden space-y-4 min-w-0">
+      <div class="bg-[var(--secondary)] border border-[var(--card-border)] rounded-xl px-3.5 py-2.5 text-xs text-[var(--muted-foreground)] leading-relaxed">
+        <strong class="text-[var(--foreground)]">What am I looking at?</strong> Instead of checking one coil at a time, this heatmap tests <strong>252 load combinations at once</strong> (Green = Safe, Yellow = Too Hot, Red = Exceeds Clamp Limit). Below it, the <strong>R<sub>IN</sub> Trap Checker</strong> reveals a real cross-page surprise when combining a <code>3.3 V</code> microcontroller with Note 10's <code>330 Ω</code> resistor!
+      </div>
+      <!-- Section A: 2D Customer Go/No-Go Heatmap (L vs I0) -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-semibold text-[var(--foreground)]">2D Customer Safe-Zone Map (Load Inductance L vs. Peak Current I<sub>0</sub>)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Instant FAE Go / No-Go chart for BV1LB025EFJ-C: hover or click any cell to inspect exact E<sub>CL</sub>, Fig. 1 E<sub>AS</sub>, and T<sub>j,peak</sub>
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm" style="background: var(--success);"></span>Safe</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm" style="background: var(--warning);"></span>Thermal Limit (&gt;150°C)</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm" style="background: var(--error);"></span>Clamp SOA Fail (&gt;E<sub>AS</sub>)</span>
+          </div>
+        </div>
+
+        <!-- Map Controls -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-2 border-t border-[var(--card-border)] text-xs">
+          <label class="space-y-1">
+            <div class="flex justify-between"><span>V<sub>BAT</sub></span><span id="mapValVbat" class="font-mono">14.0 V</span></div>
+            <input id="mapVbat" type="range" min="10" max="22" step="0.5" value="14" class="w-full accent-[var(--primary)] cursor-pointer" />
+          </label>
+          <label class="space-y-1">
+            <div class="flex justify-between"><span>RPM</span><span id="mapValRpm" class="font-mono">3500</span></div>
+            <input id="mapRpm" type="range" min="1000" max="10000" step="250" value="3500" class="w-full accent-[var(--primary)] cursor-pointer" />
+          </label>
+          <label class="space-y-1">
+            <div class="flex justify-between"><span>T<sub>A</sub></span><span id="mapValTa" class="font-mono">85 °C</span></div>
+            <input id="mapTa" type="range" min="25" max="125" step="5" value="85" class="w-full accent-[var(--primary)] cursor-pointer" />
+          </label>
+          <label class="space-y-1">
+            <span class="text-[var(--muted-foreground)] block">PCB Stack (p. 5)</span>
+            <select id="mapPcb" class="w-full px-2 py-1 rounded border border-[var(--card-border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] font-mono">
+              <option value="2s2p" selected>2s2p (23.3 °C/W)</option>
+              <option value="2s">2s (34.0 °C/W)</option>
+              <option value="1s">1s (121.7 °C/W)</option>
+            </select>
+          </label>
+          <label class="space-y-1">
+            <span class="text-[var(--muted-foreground)] block">V<sub>OUT(CL)</sub> Corner</span>
+            <select id="mapVcl" class="w-full px-2 py-1 rounded border border-[var(--card-border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] font-mono">
+              <option value="42" selected>42 V (min)</option>
+              <option value="48">48 V (typ)</option>
+              <option value="54">54 V (max)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-center">
+          <div class="xl:col-span-8 w-full overflow-x-auto">
+            <canvas id="safeMapCanvas" class="w-full block cursor-crosshair" style="height: 310px;"></canvas>
+          </div>
+          <div class="xl:col-span-4 bg-[var(--secondary)] border border-[var(--card-border)] rounded-xl p-4 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-[var(--foreground)]">Inspected Cell</span>
+              <span id="mapCellBadge" class="px-2 py-0.5 rounded font-semibold border border-[var(--card-border)]">HOVER / CLICK</span>
+            </div>
+            <div id="mapCellMetrics" class="grid grid-cols-2 gap-2 font-mono tabular-nums text-[var(--foreground)]">
+              <div>I<sub>0</sub>: —</div><div>L: —</div>
+              <div>E<sub>CL</sub>: —</div><div>Fig.1 E<sub>AS</sub>: —</div>
+              <div>t<sub>demag</sub>: —</div><div>T<sub>j,peak</sub>: —</div>
+            </div>
+            <p id="mapCellAdvice" class="text-[var(--muted-foreground)] leading-relaxed border-t border-[var(--card-border)] pt-2">
+              Move your pointer over the heatmap to check exact margin and get an instant design-in recommendation (Safe vs. Better PCB vs. External IPD).
+            </p>
+            <div id="mapSummaryCounts" class="font-mono text-[var(--muted-foreground)] pt-1 border-t border-[var(--card-border)]"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section B: Interactive Cross-Page R_IN Trap Checker (p. 9 x p. 20) -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold text-[var(--foreground)]">Cross-Page Datasheet Catch: p. 9 <code>I_IN(H2)</code> × p. 20 <code>R_IN ≥ 330 Ω</code> Trap Checker</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Check if the Note 10 series resistor drops <code>V_IN</code> below the 3.5 V spec (p. 5 / p. 9) during OCP or TSD faults when <code>I_IN</code> jumps to 1000 µA max!
+            </p>
+          </div>
+          <span id="rinVerdict" class="px-2.5 py-1 rounded-lg text-xs font-semibold border whitespace-nowrap">—</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center text-xs">
+          <div class="md:col-span-5 space-y-3">
+            <label class="block space-y-1">
+              <div class="flex justify-between"><span>MCU Logic High (V<sub>OH</sub>)</span><span id="rinValVoh" class="font-mono">3.3 V</span></div>
+              <input id="rinVoh" type="range" min="3.0" max="5.2" step="0.1" value="3.3" class="w-full accent-[var(--primary)] cursor-pointer" />
+            </label>
+            <label class="block space-y-1">
+              <div class="flex justify-between"><span>Series Resistor (R<sub>IN</sub>, Note 10)</span><span id="rinValR" class="font-mono">330 Ω</span></div>
+              <input id="rinR" type="range" min="0" max="1500" step="10" value="330" class="w-full accent-[var(--primary)] cursor-pointer" />
+            </label>
+          </div>
+          <div class="md:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono tabular-nums">
+            <div class="bg-[var(--secondary)] border border-[var(--card-border)] rounded-lg p-3 space-y-1">
+              <div class="font-sans text-[var(--muted-foreground)]">Normal ON (I<sub>IN(H1)</sub> = 85 µA typ / 170 µA max)</div>
+              <div id="rinNormV" class="text-lg font-bold text-[var(--foreground)]">—</div>
+              <div id="rinNormSub" class="font-sans text-[var(--muted-foreground)]">—</div>
+            </div>
+            <div class="bg-[var(--secondary)] border border-[var(--card-border)] rounded-lg p-3 space-y-1">
+              <div class="font-sans text-[var(--muted-foreground)]">OCP / TSD Fault (I<sub>IN(H2)</sub> = 1000 µA max)</div>
+              <div id="rinFaultV" class="text-lg font-bold text-[var(--foreground)]">—</div>
+              <div id="rinFaultSub" class="font-sans text-[var(--muted-foreground)]">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section C: 4 Constructive Cross-Page Datasheet Audit Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1.5">
+          <div class="text-xs font-bold text-[var(--error)]">Audit 1 · p. 9 + p. 20 (R<sub>IN</sub> Drop)</div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">Note 10 asks for <strong>≥ 330 Ω</strong> on <code>IN</code> for negative-OUT protection. During OCP/TSD, <code>I_IN(H2)</code> hits <strong>1 mA max</strong>, dropping <code>0.33 V</code> (up to <code>1.0 V</code> @ 1 kΩ). On a 3.3 V MCU that falls below <code>V_IN(TH) max = 3.5 V</code>—recommend 5 V logic or a Schottky clamp!</p>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1.5">
+          <div class="text-xs font-bold text-[var(--warning)]">Audit 2 · p. 4 vs. p. 9 (42 V FAQ)</div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">Page 4 Abs Max lists <strong><code>V_OUT = +42 V</code></strong> while Page 9 lists <strong><code>V_OUT(CL) = 42–54 V</code></strong> during clamping. Adding a 1-line note explaining that 42 V applies to static DC while 42–54 V is permitted during self-clamping prevents customer confusion.</p>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1.5">
+          <div class="text-xs font-bold text-[var(--chart-1)]">Audit 3 · p. 4 (E<sub>AS</sub> vs. E<sub>AR</sub>)</div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">Figure 1 specifies <strong>single-pulse <code>E_AS</code></strong> (and <code>150 °C</code> is footnote <em>*2 Not 100% tested</em>). Fuel injectors clamp <strong>billions of times</strong> over vehicle life—worth verifying what repetitive <code>E_AR</code> derating applies on the internal datasheet.</p>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1.5">
+          <div class="text-xs font-bold text-[var(--chart-2)]">Audit 4 · p. 9 Fig. 7 (OLD Floor)</div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">At <code>150 °C, 18 V</code>, off-state leakage <code>I_OUT(L)</code> reaches <strong>50 µA max</strong>. On fuel-injector derivatives that add <strong>Open Load Detection (OLD)</strong>, the diagnostic pull-down current must sit cleanly above <code>50 µA</code> (+ moisture margin) to prevent false OBD flags.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-xs text-[var(--muted-foreground)] text-center pb-2 space-y-1">
+      <div>Source: ROHM <strong>BV1LB025EFJ-C</strong> Datasheet (TSZ02201-0GYG1G400120-1-2, 20.Nov.2020 Rev.001). All calculations verified against <code>analysis/bv1lb025_analyzer.py</code>.</div>
+      <div class="flex flex-wrap justify-center gap-x-4 gap-y-1">
+        <a href="https://github.com/NaveenMarudhachalam/bv1lb025-ipd-workbench/blob/main/docs/ipd_basics_from_scratch.md" target="_blank" rel="noopener" class="underline hover:opacity-80" style="color: var(--primary);">Zero-to-Hero Study Guide</a>
+        <a href="https://github.com/NaveenMarudhachalam/bv1lb025-ipd-workbench/blob/main/docs/bv1lb025_system_report.md" target="_blank" rel="noopener" class="underline hover:opacity-80" style="color: var(--primary);">System Engineering Report</a>
+        <a href="https://github.com/NaveenMarudhachalam/bv1lb025-ipd-workbench" target="_blank" rel="noopener" class="underline hover:opacity-80" style="color: var(--primary);">GitHub Repository (SPICE + Python)</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. VERIFIED BV1LB025EFJ-C DATASHEET CONSTANTS
+    // =========================================================================
+    const R_WIRE = 0.05;
+    const ALPHA_CU = 0.00393;
+    const SR_ON = 0.3e6;   // 0.3 V/us typ (p. 9)
+    const SR_OFF = 0.3e6;  // 0.3 V/us typ (p. 9)
+    const TJ_OP_MAX = 150.0;
+    const TSD_TYP = 180.0;
+
+    const RDS_CORNERS = {
+      typ: { r25: 0.0250, alpha: (0.0440 - 0.0250) / (0.0250 * 125.0) },
+      max: { r25: 0.0325, alpha: (0.0625 - 0.0325) / (0.0325 * 125.0) }
+    };
+    const VCL_MAP = { min: 42.0, typ: 48.0, max: 54.0 };
+    const FOSTER = {
+      '2s2p': [[0.65, 0.35e-3], [1.85, 12.0e-3], [5.80, 0.50], [15.00, 22.0]],
+      '2s':   [[0.65, 0.35e-3], [1.85, 12.0e-3], [8.50, 0.50], [23.00, 28.0]],
+      '1s':   [[0.65, 0.35e-3], [1.85, 12.0e-3], [15.50, 0.50], [103.70, 40.0]]
+    };
+    const THETA_JA = { '2s2p': 23.3, '2s': 34.0, '1s': 121.7 };
+
+    const FIG1_25C  = [[1, 680], [2, 310], [3, 250], [4, 220], [5, 200]];
+    const FIG1_150C = [[1, 420], [2, 200], [3, 160], [4, 140], [5, 130]];
+
+    function interpLogLog(pts, iA) {
+      const x = Math.max(1.0, Math.min(5.0, iA));
+      const lx = Math.log10(x);
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [x0, y0] = pts[i], [x1, y1] = pts[i + 1];
+        if (x >= x0 && x <= x1) {
+          const t = (lx - Math.log10(x0)) / (Math.log10(x1) - Math.log10(x0));
+          return Math.pow(10, Math.log10(y0) + t * (Math.log10(y1) - Math.log10(y0)));
+        }
+      }
+      return pts[pts.length - 1][1];
+    }
+
+    function easLimit(iStart, tjStart) {
+      const e25 = interpLogLog(FIG1_25C, iStart);
+      const e150 = interpLogLog(FIG1_150C, iStart);
+      const frac = Math.max(0, Math.min(1, (tjStart - 25) / 125));
+      return e25 + frac * (e150 - e25);
+    }
+
+    function zthAt(pcb, tSec) {
+      return FOSTER[pcb].reduce((acc, [r, tau]) => acc + r * (1 - Math.exp(-tSec / tau)), 0);
+    }
+
+    // Core exact RL + Loss + 4-stage Foster thermal solver (matches bv1lb025_analyzer.py)
+    function solveSoaCase(p, vclOverride = null) {
+      const L = p.L_mH * 1e-3;
+      const R_coil = Math.max(0.1, p.R25 * (1 + ALPHA_CU * (p.T_coil - 25)));
+      const R_L = R_coil + R_WIRE;
+      const V_cl = vclOverride !== null ? vclOverride : VCL_MAP[p.vclKey];
+      const { r25: rds25, alpha: alphaRds } = RDS_CORNERS[p.rdsKey];
+      const rthJa = THETA_JA[p.pcb];
+      const t_on = p.t_on_ms * 1e-3;
+      const f_inj = p.rpm / 120.0;
+      const dV = V_cl - p.V_bat;
+
+      if (dV <= 0.1) return { invalid: true, V_cl, V_bat: p.V_bat };
+
+      let tj_avg = p.T_A, I0 = 0, t_demag = 0, E_cl = 0, E_cond = 0, E_sw_on = 0, E_sw_off = 0, P_avg = 0, r_ds = rds25;
+      for (let it = 0; it < 8; it++) {
+        r_ds = rds25 * (1 + alphaRds * (tj_avg - 25));
+        const r_tot = R_L + r_ds;
+        const tau_on = L / r_tot;
+        I0 = Math.min(50.0, (p.V_bat / r_tot) * (1 - Math.exp(-t_on / tau_on)));
+
+        const N = 160, dt = t_on / N;
+        let ec = 0;
+        for (let k = 0; k < N; k++) {
+          const i_t = Math.min(50.0, (p.V_bat / r_tot) * (1 - Math.exp(-((k + 0.5) * dt) / tau_on)));
+          ec += (i_t * i_t * r_ds) * dt;
+        }
+        E_cond = ec;
+
+        const tSrOn = p.V_bat / SR_ON;
+        E_sw_on = (p.V_bat * p.V_bat * tSrOn * tSrOn) / (24.0 * L);
+
+        const ratio = (I0 * R_L) / dV;
+        t_demag = (L / R_L) * Math.log(1 + ratio);
+        E_cl = V_cl * (L / R_L) * (I0 - (dV / R_L) * Math.log(1 + ratio));
+
+        const tSrOff = Math.min(p.V_bat / SR_OFF, t_demag);
+        E_sw_off = 0.5 * p.V_bat * I0 * tSrOff;
+
+        P_avg = (E_cl + E_cond + E_sw_on + E_sw_off) * f_inj;
+        tj_avg = p.T_A + P_avg * rthJa;
+      }
+
+      const E_mag = 0.5 * L * I0 * I0;
+      const E_bat = (p.V_bat / V_cl) * E_cl;
+      const E_R = Math.max(0, E_mag + E_bat - E_cl);
+      const P_peak = V_cl * I0;
+
+      const stages = FOSTER[p.pcb];
+      const M = 200, t_end = Math.max(t_demag * 1.15, 0.2e-3), dt = t_end / M;
+      const exps = stages.map(([, tau]) => Math.exp(-dt / tau));
+      const dTs = stages.map(() => 0);
+      let max_dT = 0, t_peak_dT = 0;
+      for (let k = 0; k <= M; k++) {
+        const t = k * dt;
+        const p_t = t <= t_demag ? V_cl * Math.max(0, (I0 + dV / R_L) * Math.exp(-t * R_L / L) - dV / R_L) : 0;
+        if (k > 0) {
+          for (let s = 0; s < stages.length; s++) {
+            dTs[s] = dTs[s] * exps[s] + p_t * stages[s][0] * (1 - exps[s]);
+          }
+        }
+        const sum = dTs.reduce((a, b) => a + b, 0);
+        if (sum > max_dT) { max_dT = sum; t_peak_dT = t; }
+      }
+
+      const tj_peak = tj_avg + max_dT;
+      const eas = easLimit(I0, tj_avg);
+      const ecl_mJ = E_cl * 1e3;
+      const pct_eas = (ecl_mJ / eas) * 100;
+      const status = (pct_eas > 100 || tj_peak > TSD_TYP) ? 'FAIL' : (pct_eas > 75 || tj_peak > TJ_OP_MAX) ? 'WARN' : 'PASS';
+
+      return {
+        invalid: false, V_cl, V_bat: p.V_bat, dV, R_coil, r_ds, I0, t_demag,
+        E_cl, E_cond, E_sw_on, E_sw_off, E_mag, E_bat, E_R, P_peak, P_avg,
+        bat_factor: E_mag > 1e-12 ? E_cl / E_mag : 1,
+        tj_avg, max_dT, t_peak_dT, tj_peak, eas, ecl_mJ, pct_eas, status, f_inj
+      };
+    }
+
+    // =========================================================================
+    // 2. THEME & CANVAS HELPERS
+    // =========================================================================
+    function getTC() {
+      const cs = getComputedStyle(document.documentElement);
+      const g = (k, f) => cs.getPropertyValue(k).trim() || f;
+      return {
+        card: g('--card', '#1e1e1e'), fg: g('--foreground', '#e5e5e5'),
+        muted: g('--muted-foreground', '#9ca3af'), border: g('--card-border', '#374151'),
+        primary: g('--primary', '#3b82f6'), success: g('--success', '#22c55e'),
+        warning: g('--warning', '#f59e0b'), error: g('--error', '#ef4444'),
+        c1: g('--chart-1', '#3b82f6'), c2: g('--chart-2', '#10b981'),
+        c3: g('--chart-3', '#f59e0b'), c4: g('--chart-4', '#a855f7')
+      };
+    }
+
+    function prepCanvas(canvas, minH = 220) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(300, Math.floor(rect.width || 600));
+      const h = Math.max(minH, Math.floor(rect.height || minH));
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr; canvas.height = h * dpr;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      return { ctx, w, h };
+    }
+
+    // =========================================================================
+    // 3. TAB NAVIGATION
+    // =========================================================================
+    let activeTab = 'viz';
+    function setTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab_' + tab));
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        if (b.dataset.tab === tab) {
+          b.style.background = 'var(--primary)';
+          b.style.color = 'var(--primary-foreground)';
+          b.style.borderColor = 'var(--primary)';
+        } else {
+          b.style.background = 'var(--secondary)';
+          b.style.color = 'var(--secondary-foreground)';
+          b.style.borderColor = 'var(--card-border)';
+        }
+      });
+      renderActiveTab();
+    }
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+
+    // =========================================================================
+    // 4. TAB 1 — LIVE SWITCHING & LOSS VISUALIZER
+    // =========================================================================
+    let vizMode = 'normal';
+    let vizPlaying = true;
+    let vizFrac = 0.0;
+    let vizVcl = 42.0;
+    let vizRin = 330;
+    let vizData = null;
+    let lastTs = 0;
+
+    function buildVizTrace(mode) {
+      const N = 260;
+      const pts = [];
+      if (mode === 'normal' || mode === 'highi') {
+        const L = mode === 'normal' ? 10e-3 : 15e-3;
+        const R = (mode === 'normal' ? 12.0 : 3.2) + R_WIRE;
+        const Vbat = mode === 'normal' ? 13.5 : 14.0;
+        const Vcl = vizVcl;
+        const Tbase = mode === 'normal' ? 25.0 : 85.0;
+        const tPre = 0.3e-3;
+        const tSrOn = Vbat / SR_ON;
+        const tOn = mode === 'normal' ? 2.5e-3 : 4.2e-3;
+        const dV = Vcl - Vbat;
+        const rds = 0.025 * (1 + 0.00608 * (Tbase - 25));
+        const rTot = R + rds;
+        const I0 = (Vbat / rTot) * (1 - Math.exp(-tOn / (L / rTot)));
+        const tDem = (L / R) * Math.log(1 + (I0 * R) / dV);
+        const tSrOff = Vbat / SR_OFF;
+        const tTot = tPre + tSrOn + tOn + tSrOff + tDem + 0.45e-3;
+        let tMos = Tbase, tAmb = Tbase;
+        let eSw = 0, eCnd = 0, eCl = 0;
+        const dt = tTot / (N - 1);
+        const k1 = Math.exp(-dt / 0.35e-3), k2 = Math.exp(-dt / 12e-3);
+        let dT1 = 0, dT2 = 0;
+
+        for (let k = 0; k < N; k++) {
+          const t = k * dt;
+          let vin = 0, vout = Vbat, iout = 0, pLoss = 0, phase = 'STANDBY (OFF)', iin = 0, clampOn = false, ocpOn = false, tsdOn = false, negOn = false;
+          if (t < tPre) {
+            phase = '1. STANDBY (OFF)';
+            vout = Vbat; iout = 0; vin = 0;
+          } else if (t < tPre + tSrOn) {
+            const u = (t - tPre) / tSrOn;
+            vin = 5; iin = 85;
+            vout = Vbat * (1 - u);
+            iout = (Vbat / (2 * L)) * (t - tPre) * u;
+            pLoss = vout * iout;
+            eSw += pLoss * dt;
+            phase = '2. TURN-ON SLEW (0.3 V/µs)';
+          } else if (t < tPre + tSrOn + tOn) {
+            const tc = t - (tPre + tSrOn);
+            vin = 5; iin = 85;
+            iout = (Vbat / rTot) * (1 - Math.exp(-tc / (L / rTot)));
+            vout = iout * rds;
+            pLoss = iout * iout * rds;
+            eCnd += pLoss * dt;
+            phase = '3. ON CONDUCTION (I²·R_DS)';
+          } else if (t < tPre + tSrOn + tOn + tSrOff) {
+            const u = (t - (tPre + tSrOn + tOn)) / tSrOff;
+            vin = 0; iin = 0;
+            iout = I0;
+            vout = I0 * rds + u * (Vcl - I0 * rds);
+            pLoss = vout * iout;
+            eSw += pLoss * dt;
+            phase = '4. TURN-OFF SLEW (0.3 V/µs)';
+          } else if (t < tPre + tSrOn + tOn + tSrOff + tDem) {
+            const td = t - (tPre + tSrOn + tOn + tSrOff);
+            vin = 0; iin = 0;
+            iout = Math.max(0, (I0 + dV / R) * Math.exp(-td * R / L) - dV / R);
+            vout = Vcl;
+            pLoss = vout * iout;
+            eCl += pLoss * dt;
+            clampOn = true;
+            phase = `5. ACTIVE CLAMP ${Vcl} V (TSD OFF!)`;
+          } else {
+            vin = 0; iin = 0;
+            vout = Vbat; iout = 0;
+            phase = '6. DEMAG COMPLETE (OFF)';
+          }
+          if (k > 0) {
+            dT1 = dT1 * k1 + pLoss * 0.65 * (1 - k1);
+            dT2 = dT2 * k2 + pLoss * 1.85 * (1 - k2);
+          }
+          tAmb = Tbase + dT2 * 0.35;
+          tMos = Tbase + dT1 + dT2;
+          pts.push({ tMs: t * 1e3, vin, vout, iout, pLoss, tMos, tAmb, iin, phase, clampOn, ocpOn, tsdOn, negOn });
+        }
+        return {
+          mode, loadLabel: mode === 'normal' ? '10 mH, 12 Ω' : '15 mH, 3.2 Ω',
+          tMaxMs: tTot * 1e3, vMin: -2, vMax: Math.max(52, Vcl + 10), iMax: Math.max(2, I0 * 1.3),
+          pMax: Math.max(60, Vcl * I0 * 1.2), tMinC: Tbase - 5, tMaxC: Math.max(Tbase + 15, ...pts.map(x => x.tMos)) + 5,
+          eSw: eSw * 1e3, eCnd: eCnd * 1e3, eCl: eCl * 1e3, pts
+        };
+      }
+
+      if (mode === 'short') {
+        // Exact Figure 20 Short-Circuit behavior: OCP 50A -> ΔTj 75/45 -> TSD 180/160!
+        const tTot = 26.0; // ms
+        let tMos = 85, tAmb = 85, tsdOn = false, stateReason = 'NONE';
+        let eSw = 0, eCnd = 0;
+        const dt = tTot / (N - 1);
+        for (let k = 0; k < N; k++) {
+          const t = k * dt;
+          let vin = t > 1.5 && t < 23.0 ? 5 : 0;
+          let iout = 0, vout = 12, pLoss = 0, iin = 0, ocpOn = false, clampOn = false, negOn = false, phase = 'STANDBY (OFF)';
+          if (vin > 0) {
+            if (!tsdOn) {
+              iout = 50.0; ocpOn = true; vout = 12.0; pLoss = 600.0; iin = 1000;
+              eCnd += pLoss * dt * 1e-3;
+              // Fast hotspot rise & slower die/control rise (scaled for crisp Fig. 20 visual)
+              tMos += 19.5 * dt;
+              tAmb += 4.2 * dt;
+              phase = 'OCP 50 A LIMIT (I_IN = 1000 µA)';
+              if (tMos >= 180) { tsdOn = true; stateReason = 'TSD'; }
+              else if ((tMos - tAmb) >= 75) { tsdOn = true; stateReason = 'DTJ'; }
+            } else {
+              iout = 0; ocpOn = false; vout = 12.0; pLoss = 0; iin = 1000;
+              tMos -= (tMos - tAmb) * 0.42 * dt + 1.8 * dt;
+              tAmb += 0.35 * dt;
+              phase = stateReason === 'DTJ' ? 'ΔTj ≥ 75 °C SHUTDOWN (COOLING)' : 'TSD ≥ 180 °C SHUTDOWN (COOLING)';
+              if (stateReason === 'DTJ' && (tMos - tAmb) <= 45) tsdOn = false;
+              if (stateReason === 'TSD' && tMos <= 160) tsdOn = false;
+            }
+          } else if (t >= 23.0) {
+            tMos -= (tMos - 85) * 0.25 * dt;
+            tAmb -= (tAmb - 85) * 0.08 * dt;
+            phase = 'FAULT CLEARED (COOLING)';
+          }
+          pts.push({ tMs: t, vin, vout, iout, pLoss, tMos, tAmb, iin, phase, clampOn, ocpOn, tsdOn, negOn });
+        }
+        return {
+          mode, loadLabel: 'SHORT (0.2 Ω)', tMaxMs: tTot,
+          vMin: -2, vMax: 20, iMax: 60, pMax: 700, tMinC: 80, tMaxC: 195,
+          eSw: 0, eCnd: eCnd * 1e3, eCl: 0, pts
+        };
+      }
+
+      // Mode 4: Negative Output Transient (Fig. 21/22: OUT < -0.3 V Parasitic BJT)
+      const tTot = 4.0;
+      const rEff = Math.max(10, vizRin);
+      const rLbl = vizRin === 0 ? '0 Ω!' : vizRin >= 1000 ? '1 kΩ' : `${vizRin} Ω`;
+      for (let k = 0; k < N; k++) {
+        const t = (k / (N - 1)) * tTot;
+        let vin = 5, vout = 0.05, iout = 1.0, pLoss = 0.05, iin = 85, negOn = false, phase = 'NORMAL ON (V_OUT > 0 V)';
+        if (t > 1.0 && t < 2.8) {
+          const bump = Math.sin(((t - 1.0) / 1.8) * Math.PI);
+          vout = -0.95 * bump;
+          negOn = vout < -0.3;
+          iout = negOn ? -(Math.abs(vout) - 0.3) * 1.4 : 0.2;
+          iin = negOn ? Math.round(85 + ((5 - vout) / rEff) * 1e6 * 0.12) : 85;
+          pLoss = Math.abs(vout * iout);
+          phase = negOn ? (vizRin === 0 ? 'OUT < −0.3 V: NO R_IN — HIGH I_IN!' : `OUT < −0.3 V: PARASITIC BJT (${rLbl})`) : 'GROUND BOUNCE DIP';
+        } else if (t >= 2.8) {
+          vout = 0.1; iout = 1.0; phase = vizRin === 0 ? 'RECOVERED (RISK: NO R_IN!)' : `RECOVERED (${rLbl} LIMITS I_IN)`;
+        }
+        pts.push({ tMs: t, vin, vout, iout, pLoss, tMos: 28 + (negOn ? (vizRin === 0 ? 12 : 4) : 0), tAmb: 25, iin, phase, clampOn: false, ocpOn: false, tsdOn: false, negOn });
+      }
+      return {
+        mode, loadLabel: 'GND SHIFT < −0.3 V', tMaxMs: tTot,
+        vMin: -1.3, vMax: 2.0, iMax: 2.0, pMax: 2.5, tMinC: 20, tMaxC: vizRin === 0 ? 46 : 40,
+        eSw: 0.0, eCnd: 0.4, eCl: 0.0, pts
+      };
+    }
+
+    function setVizMode(mode) {
+      vizMode = mode;
+      vizFrac = 0;
+      vizData = buildVizTrace(mode);
+      document.getElementById('vizVclWrap').classList.toggle('hidden', !(mode === 'normal' || mode === 'highi'));
+      document.getElementById('vizRinWrap').classList.toggle('hidden', mode !== 'neg');
+      document.querySelectorAll('.mode-btn').forEach(b => {
+        if (b.dataset.mode === mode) {
+          b.style.background = 'var(--primary)';
+          b.style.color = 'var(--primary-foreground)';
+          b.style.borderColor = 'var(--primary)';
+        } else {
+          b.style.background = 'var(--secondary)';
+          b.style.color = 'var(--secondary-foreground)';
+          b.style.borderColor = 'var(--card-border)';
+        }
+      });
+      renderVizFrame();
+    }
+
+    function renderVizFrame() {
+      if (!vizData) return;
+      const idx = Math.min(vizData.pts.length - 1, Math.max(0, Math.floor(vizFrac * (vizData.pts.length - 1))));
+      const pt = vizData.pts[idx];
+      const tc = getTC();
+
+      document.getElementById('vizScrub').value = Math.round(vizFrac * 1000);
+      document.getElementById('vizTimeLabel').textContent = `${pt.tMs.toFixed(2)} ms`;
+      const pb = document.getElementById('vizPhaseBadge');
+      pb.textContent = pt.phase;
+      pb.style.borderColor = (pt.clampOn || pt.ocpOn || pt.tsdOn || pt.negOn) ? 'var(--error)' : pt.vin > 0 ? 'var(--success)' : 'var(--card-border)';
+      pb.style.color = (pt.clampOn || pt.ocpOn || pt.tsdOn || pt.negOn) ? 'var(--error)' : pt.vin > 0 ? 'var(--success)' : 'var(--foreground)';
+
+      // SVG live updates
+      document.getElementById('svgLoadText').textContent = vizData.loadLabel;
+      document.getElementById('svgVout').textContent = `V_OUT: ${pt.vout.toFixed(1)} V`;
+      document.getElementById('svgIout').textContent = `I_OUT: ${pt.iout.toFixed(2)} A`;
+      document.getElementById('svgTamb').textContent = `T_AMB: ${pt.tAmb.toFixed(0)} °C`;
+      document.getElementById('svgMosTemp').textContent = `${pt.tMos.toFixed(0)}°C`;
+      document.getElementById('svgMosPower').textContent = `${pt.pLoss.toFixed(1)} W`;
+      document.getElementById('svgIin').textContent = `I_IN: ${pt.iin}µA`;
+      document.getElementById('svgTempChip').textContent = `ΔTj = ${(pt.tMos - pt.tAmb).toFixed(1)} °C`;
+
+      const rinTxt = document.getElementById('svgRinText');
+      const rinBox = document.getElementById('svgRinBox');
+      if (rinTxt && rinBox) {
+        rinTxt.textContent = vizRin === 0 ? '0Ω!' : vizRin >= 1000 ? '1kΩ' : `${vizRin}Ω`;
+        const rinColor = vizRin < 330 ? tc.error : tc.warning;
+        rinBox.setAttribute('stroke', rinColor);
+        rinTxt.setAttribute('fill', rinColor);
+      }
+
+      const conducting = pt.vin > 0 && !pt.tsdOn && Math.abs(pt.iout) > 0.05;
+      const setFlow = (id, on, color, fast = false) => {
+        const el = document.getElementById(id);
+        el.setAttribute('stroke', on ? color : 'var(--muted-foreground)');
+        el.classList.toggle('flow-active', on && !fast);
+        el.classList.toggle('flow-fast', on && fast);
+      };
+      setFlow('pathMainTop', conducting || pt.clampOn, pt.clampOn ? tc.error : pt.ocpOn ? tc.warning : tc.c2, pt.ocpOn || pt.clampOn);
+      setFlow('pathMainBot', conducting || pt.clampOn, pt.clampOn ? tc.error : pt.ocpOn ? tc.warning : tc.c2, pt.ocpOn || pt.clampOn);
+      setFlow('pathDrainBus', pt.clampOn, tc.error, true);
+      setFlow('pathClampBranch', pt.clampOn, tc.error, true);
+      setFlow('pathClampDrop', pt.clampOn, tc.error, true);
+      setFlow('pathClampGate', pt.clampOn, tc.error, true);
+      setFlow('pathGateDrive', pt.vin > 0 && !pt.tsdOn, tc.primary, false);
+      setFlow('pathInWire', pt.vin > 0 || pt.negOn, pt.iin > 500 || pt.negOn ? tc.error : tc.primary, pt.negOn);
+
+      document.getElementById('boxClamp').setAttribute('stroke', pt.clampOn ? tc.error : tc.border);
+      document.getElementById('boxOcp').setAttribute('stroke', pt.ocpOn ? tc.warning : tc.border);
+      document.getElementById('boxTsd').setAttribute('stroke', pt.tsdOn ? tc.error : tc.border);
+      document.getElementById('boxGate').setAttribute('stroke', pt.vin > 0 && !pt.tsdOn ? tc.primary : tc.border);
+      document.getElementById('svgCautionBadge').setAttribute('opacity', pt.clampOn ? '1' : '0');
+
+      const grp = document.getElementById('groupParasitic');
+      grp.setAttribute('opacity', pt.negOn ? '1' : '0.22');
+      document.getElementById('pathParasitic').classList.toggle('flow-fast', pt.negOn);
+
+      // Thermal glow on LDMOS box
+      const mosBox = document.getElementById('boxMos');
+      if (pt.tMos > 150 || pt.clampOn) {
+        mosBox.setAttribute('stroke', tc.error);
+        mosBox.setAttribute('fill', 'color-mix(in srgb, var(--error) 22%, var(--secondary))');
+      } else if (pt.tMos > 95 || pt.ocpOn) {
+        mosBox.setAttribute('stroke', tc.warning);
+        mosBox.setAttribute('fill', 'color-mix(in srgb, var(--warning) 18%, var(--secondary))');
+      } else if (conducting) {
+        mosBox.setAttribute('stroke', tc.c2);
+        mosBox.setAttribute('fill', 'color-mix(in srgb, var(--chart-2) 14%, var(--secondary))');
+      } else {
+        mosBox.setAttribute('stroke', tc.border);
+        mosBox.setAttribute('fill', 'var(--secondary)');
+      }
+
+      // Live caption
+      let msg = '';
+      if (pt.clampOn) msg = `<strong>Active Clamp engaged at ${pt.vout.toFixed(0)} V!</strong> Zener stack softly turns the LDMOS back ON to safely demagnetize the inductor. Per <strong>Caution 3 (p. 4 / p. 19)</strong>, Dual TSD is <em>disabled</em> right now!`;
+      else if (pt.ocpOn) msg = `<strong>Short-circuit OCP regulating at 50 A!</strong> Power spikes to ${pt.pLoss.toFixed(0)} W; note <strong>I_IN jumps from 85 µA → 1000 µA</strong> (p. 9 abnormal signaling) as T_MOS races ahead of T_AMB.`;
+      else if (pt.tsdOn) msg = `<strong>Dual TSD™ tripped OFF!</strong> LDMOS cools down with auto-restart hysteresis (ΔTj: 75 °C → 45 °C; Absolute TSD: 180 °C → 160 °C).`;
+      else if (pt.negOn) msg = vizRin === 0
+        ? `<strong>Negative OUT (${pt.vout.toFixed(2)} V &lt; −0.3 V) with NO R_IN (0 Ω)!</strong> Parasitic BJT (Figs. 21–22, p. 20) pulls excessive current (~${pt.iin} µA scaled) straight from the MCU pin — add <strong>≥ 330 Ω</strong>!`
+        : `<strong>Negative OUT (${pt.vout.toFixed(2)} V &lt; −0.3 V)!</strong> Parasitic transistor (Figs. 21–22, p. 20) pulls current from the MCU IN pin—the external <strong>${vizRin >= 1000 ? '1 kΩ' : vizRin + ' Ω'} resistor</strong> limits I_IN to ~${pt.iin} µA.`;
+      else if (pt.phase.includes('SLEW')) msg = `<strong>Controlled slew rate (0.3 V/µs typ):</strong> Shapes switching edges to reduce EMI &amp; ground bounce, causing brief V·I overlap switching loss.`;
+      else if (pt.vin > 0) msg = `<strong>Normal ON conduction:</strong> Current flows EXP-PAD (OUT) → LDMOS (25 mΩ typ) → GND 5–8. Loss is simply I²·R_DS(on)(T_j) = ${pt.pLoss.toFixed(2)} W.`;
+      else msg = `<strong>Standby (OFF):</strong> Drain sits at V_BAT (${pt.vout.toFixed(1)} V). Leakage I_OUT(L) is ≤ 0.5 µA @ 25 °C (max 50 µA @ 150 °C).`;
+      document.getElementById('vizCaption').innerHTML = msg;
+
+      // Loss Breakdown Bar
+      const eTot = vizData.eSw + vizData.eCnd + vizData.eCl;
+      document.getElementById('vizLossTotal').textContent = vizData.mode === 'short'
+        ? `Fault Heat ≈ ${eTot.toFixed(0)} mJ (OCP 50 A)`
+        : `Total = ${eTot.toFixed(2)} mJ / cycle`;
+      const pSw = eTot > 0 ? (vizData.eSw / eTot) * 100 : 0;
+      const pCnd = eTot > 0 ? (vizData.eCnd / eTot) * 100 : 0;
+      const pCl = eTot > 0 ? (vizData.eCl / eTot) * 100 : 0;
+      document.getElementById('vizBarSw').style.width = pSw + '%';
+      document.getElementById('vizBarCnd').style.width = pCnd + '%';
+      document.getElementById('vizBarCl').style.width = pCl + '%';
+      document.getElementById('vizLossLegend').innerHTML =
+        `<span><strong style="color:var(--chart-3)">■</strong> Sw Overlap: ${vizData.eSw.toFixed(2)} mJ (${pSw.toFixed(0)}%)</span>` +
+        `<span><strong style="color:var(--chart-2)">■</strong> Cond I²R: ${vizData.eCnd.toFixed(2)} mJ (${pCnd.toFixed(0)}%)</span>` +
+        `<span><strong style="color:var(--error)">■</strong> Active Clamp: ${vizData.eCl.toFixed(2)} mJ (${pCl.toFixed(0)}%)</span>`;
+
+      // Synchronized Oscilloscope Canvas
+      const canvas = document.getElementById('vizScopeCanvas');
+      const { ctx, w, h } = prepCanvas(canvas, 320);
+      const pad = { l: 50, r: 50, t: 18, b: 30 };
+      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      const gap = 18, bh = (ph - gap) / 2;
+      const topY = pad.t, botY = pad.t + bh + gap;
+      const xOf = t => pad.l + (t / vizData.tMaxMs) * pw;
+
+      ctx.strokeStyle = tc.border;
+      ctx.setLineDash([3, 3]);
+      for (let i = 0; i <= 2; i++) {
+        ctx.beginPath(); ctx.moveTo(pad.l, topY + (bh * i) / 2); ctx.lineTo(w - pad.r, topY + (bh * i) / 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pad.l, botY + (bh * i) / 2); ctx.lineTo(w - pad.r, botY + (bh * i) / 2); ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.strokeRect(pad.l, topY, pw, bh);
+      ctx.strokeRect(pad.l, botY, pw, bh);
+
+      const plot = (fn, y0, bh2, lo, hi, color, lw = 2) => {
+        ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.beginPath();
+        vizData.pts.forEach((d, i) => {
+          const x = xOf(d.tMs);
+          const y = y0 + bh2 - ((fn(d) - lo) / (hi - lo)) * bh2;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      };
+
+      plot(d => d.vout, topY, bh, vizData.vMin, vizData.vMax, tc.c1, 2);
+      plot(d => d.iout, topY, bh, vizData.mode === 'neg' ? -1.5 : 0, vizData.iMax, tc.c2, 2);
+      plot(d => d.pLoss, botY, bh, 0, vizData.pMax, tc.c3, 2);
+      plot(d => d.tMos, botY, bh, vizData.tMinC, vizData.tMaxC, tc.c4, 2);
+
+      // Playhead
+      const px = xOf(pt.tMs);
+      ctx.strokeStyle = tc.fg; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(px, topY); ctx.lineTo(px, botY + bh); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Labels (min 12px)
+      ctx.font = '12px ui-monospace, monospace'; ctx.textBaseline = 'middle';
+      ctx.textAlign = 'right';
+      ctx.fillStyle = tc.c1; ctx.fillText(`${vizData.vMax}V`, pad.l - 5, topY + 6); ctx.fillText(`${vizData.vMin}V`, pad.l - 5, topY + bh - 4);
+      ctx.fillStyle = tc.c3; ctx.fillText(`${Math.round(vizData.pMax)}W`, pad.l - 5, botY + 6); ctx.fillText(`0W`, pad.l - 5, botY + bh - 4);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = tc.c2; ctx.fillText(`${vizData.iMax.toFixed(1)}A`, w - pad.r + 5, topY + 6); ctx.fillText(vizData.mode === 'neg' ? `-1.5A` : `0A`, w - pad.r + 5, topY + bh - 4);
+      ctx.fillStyle = tc.c4; ctx.fillText(`${Math.round(vizData.tMaxC)}°`, w - pad.r + 5, botY + 6); ctx.fillText(`${Math.round(vizData.tMinC)}°`, w - pad.r + 5, botY + bh - 4);
+      ctx.fillStyle = tc.muted; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      for (let i = 0; i <= 4; i++) {
+        const tv = (vizData.tMaxMs * i) / 4;
+        ctx.fillText(`${tv.toFixed(1)}ms`, xOf(tv), botY + bh + 7);
+      }
+    }
+
+    document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => setVizMode(b.dataset.mode)));
+    document.getElementById('vizPlayBtn').addEventListener('click', () => {
+      vizPlaying = !vizPlaying;
+      document.getElementById('vizPlayBtn').textContent = vizPlaying ? '⏸ Pause' : '▶ Play';
+    });
+    const pauseVizForScrub = () => {
+      if (vizPlaying) {
+        vizPlaying = false;
+        document.getElementById('vizPlayBtn').textContent = '▶ Play';
+      }
+    };
+    document.getElementById('vizScrub').addEventListener('pointerdown', pauseVizForScrub);
+    document.getElementById('vizScrub').addEventListener('input', (e) => {
+      pauseVizForScrub();
+      vizFrac = parseInt(e.target.value, 10) / 1000;
+      renderVizFrame();
+    });
+    document.getElementById('vizVcl').addEventListener('change', (e) => {
+      vizVcl = parseFloat(e.target.value);
+      vizData = buildVizTrace(vizMode);
+      renderVizFrame();
+    });
+    document.getElementById('vizRin').addEventListener('change', (e) => {
+      vizRin = parseFloat(e.target.value);
+      vizData = buildVizTrace(vizMode);
+      renderVizFrame();
+    });
+
+    function tick(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.1, (ts - lastTs) / 1000);
+      lastTs = ts;
+      if (vizPlaying && activeTab === 'viz') {
+        const spd = parseFloat(document.getElementById('vizSpeed').value);
+        vizFrac = (vizFrac + dt * 0.14 * spd) % 1.0;
+        renderVizFrame();
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // =========================================================================
+    // 5. TAB 2 — CLAMP-ENERGY & THERMAL SOA LAB
+    // =========================================================================
+    const SOA_PRESETS = {
+      pfi:    { L_mH: 10, R25: 12.0, T_coil: 25,  V_bat: 13.5, t_on_ms: 3.5, rpm: 4000, T_A: 25,  vclKey: 'min', pcb: '2s2p', rdsKey: 'typ' },
+      highi:  { L_mH: 15, R25: 3.2,  T_coil: 25,  V_bat: 14.0, t_on_ms: 8.0, rpm: 2500, T_A: 85,  vclKey: 'min', pcb: '2s2p', rdsKey: 'typ' },
+      triple: { L_mH: 15, R25: 3.2,  T_coil: -40, V_bat: 18.0, t_on_ms: 6.0, rpm: 4000, T_A: 85,  vclKey: 'min', pcb: '2s2p', rdsKey: 'typ' },
+      hotrpm: { L_mH: 10, R25: 12.0, T_coil: 125, V_bat: 14.5, t_on_ms: 5.0, rpm: 9000, T_A: 125, vclKey: 'min', pcb: '2s2p', rdsKey: 'typ' }
+    };
+    let soaState = { L_mH: 12, R25: 4.5, T_coil: 25, V_bat: 14.0, t_on_ms: 6.0, rpm: 2500, T_A: 65, vclKey: 'min', pcb: '2s2p', rdsKey: 'typ' };
+
+    const SOA_SLIDERS = [
+      { key: 'L_mH',    label: 'Load Inductance L', min: 2,   max: 40,    step: 0.5, unit: 'mH' },
+      { key: 'R25',     label: 'Coil R₂₅',          min: 1.5, max: 20,    step: 0.1, unit: 'Ω' },
+      { key: 'T_coil',  label: 'Coil Temp T_coil',  min: -40, max: 150,   step: 5,   unit: '°C' },
+      { key: 'V_bat',   label: 'Battery V_BAT',     min: 6,   max: 24,    step: 0.5, unit: 'V' },
+      { key: 't_on_ms', label: 'Pulse Width t_on',  min: 0.5, max: 12,    step: 0.1, unit: 'ms' },
+      { key: 'rpm',     label: 'Engine RPM',        min: 600, max: 12000, step: 200, unit: 'RPM' },
+      { key: 'T_A',     label: 'Ambient T_A',       min: -40, max: 125,   step: 5,   unit: '°C' }
+    ];
+
+    function buildSoaSliders() {
+      const box = document.getElementById('soaSliders');
+      box.innerHTML = '';
+      SOA_SLIDERS.forEach(s => {
+        const div = document.createElement('div');
+        div.className = 'space-y-1';
+        div.innerHTML = `
+          <div class="flex justify-between text-xs">
+            <label for="soa_${s.key}" class="font-medium text-[var(--foreground)]">${s.label}</label>
+            <span id="soav_${s.key}" class="font-mono tabular-nums text-[var(--muted-foreground)]"></span>
+          </div>
+          <input id="soa_${s.key}" type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${soaState[s.key]}" class="w-full accent-[var(--primary)] cursor-pointer" />
+        `;
+        box.appendChild(div);
+        const inp = div.querySelector('input');
+        const handler = () => { soaState[s.key] = parseFloat(inp.value); syncSoaControls(); renderSoa(); };
+        inp.addEventListener('input', handler);
+        inp.addEventListener('change', handler);
+      });
+    }
+
+    function syncSoaControls() {
+      SOA_SLIDERS.forEach(s => {
+        const el = document.getElementById('soa_' + s.key);
+        if (el) el.value = soaState[s.key];
+        const lv = document.getElementById('soav_' + s.key);
+        if (lv) lv.textContent = `${Number.isInteger(s.step) ? Math.round(soaState[s.key]) : soaState[s.key].toFixed(1)} ${s.unit}`;
+      });
+      document.getElementById('soaVcl').value = soaState.vclKey;
+      document.getElementById('soaPcb').value = soaState.pcb;
+      document.getElementById('soaRds').value = soaState.rdsKey;
+    }
+
+    function renderSoa() {
+      const r = solveSoaCase(soaState);
+      const badge = document.getElementById('soaVerdict');
+      if (r.invalid) {
+        badge.textContent = 'NO CLAMP HEADROOM';
+        badge.style.color = 'var(--error)'; badge.style.borderColor = 'var(--error)';
+        return;
+      }
+      document.getElementById('soaKpiEcl').textContent = `${r.ecl_mJ.toFixed(1)} mJ`;
+      document.getElementById('soaKpiEclSub').textContent = `${r.pct_eas.toFixed(0)}% of Fig.1 E_AS (${r.eas.toFixed(0)} mJ)`;
+      document.getElementById('soaKpiDem').textContent = `${(r.t_demag * 1e3).toFixed(2)} ms`;
+      document.getElementById('soaKpiDemSub').textContent = `I₀ = ${r.I0.toFixed(2)} A | R_coil = ${r.R_coil.toFixed(2)} Ω`;
+      document.getElementById('soaKpiPpk').textContent = `${r.P_peak.toFixed(0)} W`;
+      document.getElementById('soaKpiPpkSub').textContent = `E_CL / E_mag = ${r.bat_factor.toFixed(2)}×`;
+      document.getElementById('soaKpiTj').textContent = `${r.tj_peak.toFixed(1)} °C`;
+      document.getElementById('soaKpiTjSub').textContent = `avg ${r.tj_avg.toFixed(1)}° + ΔTj ${r.max_dT.toFixed(1)}°`;
+
+      badge.textContent = r.status === 'PASS' ? 'SAFE (PASS)' : r.status === 'WARN' ? 'TIGHT MARGIN (WARN)' : 'EXCEEDS LIMIT (FAIL)';
+      const col = r.status === 'PASS' ? 'var(--success)' : r.status === 'WARN' ? 'var(--warning)' : 'var(--error)';
+      badge.style.color = col; badge.style.borderColor = col;
+
+      // Live Thermal Thermometer Bar (0..200 °C)
+      const pctOf200 = t => Math.max(0, Math.min(100, (t / 200) * 100));
+      const taPct = pctOf200(soaState.T_A);
+      const avgPct = pctOf200(r.tj_avg);
+      const pkPct = pctOf200(r.tj_peak);
+      document.getElementById('thermTa').style.width = `${taPct}%`;
+      const elAvg = document.getElementById('thermAvg');
+      elAvg.style.left = `${taPct}%`;
+      elAvg.style.width = `${Math.max(0, avgPct - taPct)}%`;
+      const elPk = document.getElementById('thermPk');
+      elPk.style.left = `${avgPct}%`;
+      elPk.style.width = `${Math.max(0, pkPct - avgPct)}%`;
+      elPk.style.background = r.tj_peak > TSD_TYP ? 'var(--error)' : r.tj_peak > TJ_OP_MAX ? 'var(--warning)' : 'var(--success)';
+      document.getElementById('soaThermLegend').textContent =
+        `T_A: ${soaState.T_A.toFixed(0)}°C · T_j,avg: ${r.tj_avg.toFixed(1)}°C · T_j,peak: ${r.tj_peak.toFixed(1)}°C`;
+
+      // Energy & Loss bars
+      const eMag = r.E_mag * 1e3, eBat = r.E_bat * 1e3, eR = r.E_R * 1e3;
+      const eIn = eMag + eBat;
+      document.getElementById('soaEnergyBar').innerHTML = `
+        <div class="h-5 rounded overflow-hidden flex border border-[var(--card-border)]">
+          <div style="width:${(eMag/eIn)*100}%; background:var(--chart-2)"></div>
+          <div style="width:${(eBat/eIn)*100}%; background:var(--chart-3)"></div>
+        </div>
+        <div class="flex flex-wrap justify-between gap-2 text-[var(--muted-foreground)]">
+          <span>E_mag ${eMag.toFixed(1)} + E_bat ${eBat.toFixed(1)} mJ</span>
+          <span>Si ${r.ecl_mJ.toFixed(1)} + Coil ${eR.toFixed(1)} mJ</span>
+        </div>`;
+
+      const eSw = (r.E_sw_on + r.E_sw_off) * 1e3, eCnd = r.E_cond * 1e3, eTot = eSw + eCnd + r.ecl_mJ;
+      document.getElementById('soaLossBar').innerHTML = `
+        <div class="h-5 rounded overflow-hidden flex border border-[var(--card-border)]">
+          <div style="width:${(eSw/eTot)*100}%; background:var(--chart-3)"></div>
+          <div style="width:${(eCnd/eTot)*100}%; background:var(--chart-2)"></div>
+          <div style="width:${(r.ecl_mJ/eTot)*100}%; background:var(--error)"></div>
+        </div>
+        <div class="flex flex-wrap justify-between gap-2 text-[var(--muted-foreground)]">
+          <span>Sw ${((eSw/eTot)*100).toFixed(1)}% · Cond ${((eCnd/eTot)*100).toFixed(1)}%</span>
+          <span>Clamp ${((r.ecl_mJ/eTot)*100).toFixed(1)}% (${r.P_avg.toFixed(2)} W avg)</span>
+        </div>`;
+
+      drawFig1(r);
+      drawHeadroom(r);
+    }
+
+    function drawFig1(r) {
+      const c = document.getElementById('fig1Canvas');
+      const { ctx, w, h } = prepCanvas(c, 270);
+      const tc = getTC();
+      const pad = { l: 58, r: 22, t: 18, b: 36 };
+      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      const xMin = 0.5, xMax = 5.5;
+      const logMin = 0, logMax = 3; // 1 .. 1000 mJ
+      const xOf = i => pad.l + ((Math.max(xMin, Math.min(xMax, i)) - xMin) / (xMax - xMin)) * pw;
+      const yOf = e => pad.t + ph - ((Math.log10(Math.max(1, Math.min(1000, e))) - logMin) / (logMax - logMin)) * ph;
+
+      ctx.strokeStyle = tc.border; ctx.setLineDash([3, 3]);
+      [1, 10, 100, 1000].forEach(v => { const y = yOf(v); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke(); });
+      [1, 2, 3, 4, 5].forEach(v => { const x = xOf(v); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke(); });
+      ctx.setLineDash([]); ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+      const drawCurve = (pts, col, dash, lw = 2.2) => {
+        ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; if (dash) ctx.setLineDash(dash);
+        ctx.beginPath();
+        pts.forEach(([i, e], idx) => { const x = xOf(i), y = yOf(e); if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+        ctx.stroke(); ctx.restore();
+      };
+      drawCurve(FIG1_25C, tc.fg, null, 2.2);
+      drawCurve(FIG1_150C, tc.c1, [6, 4], 2.2);
+
+      // Live interpolated Current Tj E_AS ceiling
+      const curTjPts = [];
+      for (let i = 1.0; i <= 5.01; i += 0.25) curTjPts.push([i, easLimit(i, r.tj_avg)]);
+      drawCurve(curTjPts, tc.c3, [4, 3], 2.4);
+
+      // Operating dot
+      const dx = xOf(r.I0), dy = yOf(r.ecl_mJ);
+      ctx.fillStyle = r.pct_eas > 100 ? tc.error : r.pct_eas > 75 ? tc.warning : tc.success;
+      ctx.beginPath(); ctx.arc(dx, dy, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = tc.card; ctx.lineWidth = 2; ctx.stroke();
+
+      ctx.font = '12px ui-monospace, monospace'; ctx.fillStyle = tc.fg;
+      const rightSide = r.I0 > 3.4;
+      ctx.textAlign = rightSide ? 'right' : 'left';
+      ctx.textBaseline = r.ecl_mJ > 250 ? 'top' : 'bottom';
+      const labelY = r.ecl_mJ > 250 ? Math.min(pad.t + ph - 16, dy + 9) : Math.max(pad.t + 16, dy - 7);
+      ctx.fillText(`(${r.I0.toFixed(2)}A, ${r.ecl_mJ.toFixed(1)}mJ)`, dx + (rightSide ? -10 : 10), labelY);
+
+      ctx.fillStyle = tc.muted; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      [1, 10, 100, 1000].forEach(v => ctx.fillText(`${v}mJ`, pad.l - 6, yOf(v)));
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      [1, 2, 3, 4, 5].forEach(v => ctx.fillText(`${v}A`, xOf(v), pad.t + ph + 7));
+      ctx.fillStyle = tc.fg; ctx.font = '12px system-ui, sans-serif';
+      ctx.fillText('Output Current (Start): I_OUT(START) [A]', pad.l + pw / 2, h - 15);
+    }
+
+    function drawHeadroom(rNow) {
+      const c = document.getElementById('headroomCanvas');
+      const { ctx, w, h } = prepCanvas(c, 240);
+      const tc = getTC();
+      const pad = { l: 58, r: 22, t: 18, b: 36 };
+      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      const vbMin = 6, vbMax = 24, steps = 45;
+      const curves = { min: [], typ: [], max: [] };
+      let maxE = Math.max(240, rNow.eas * 1.25);
+
+      for (let i = 0; i <= steps; i++) {
+        const vb = vbMin + ((vbMax - vbMin) * i) / steps;
+        ['min', 'typ', 'max'].forEach(k => {
+          const res = solveSoaCase({ ...soaState, V_bat: vb }, VCL_MAP[k]);
+          const e = res.invalid ? null : res.ecl_mJ;
+          curves[k].push([vb, e]);
+          if (e !== null && e < 450) maxE = Math.max(maxE, e * 1.1);
+        });
+      }
+      const xOf = v => pad.l + ((v - vbMin) / (vbMax - vbMin)) * pw;
+      const yOf = e => pad.t + ph - Math.min(1, e / maxE) * ph;
+
+      ctx.strokeStyle = tc.border; ctx.setLineDash([3, 3]);
+      for (let i = 0; i <= 4; i++) { const y = pad.t + (ph * i) / 4; ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke(); }
+      ctx.setLineDash([]); ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+      // Vertical V_BAT guide line
+      const vx = xOf(soaState.V_bat);
+      ctx.save(); ctx.strokeStyle = tc.muted; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(vx, pad.t); ctx.lineTo(vx, pad.t + ph); ctx.stroke(); ctx.restore();
+
+      const yLim = yOf(rNow.eas);
+      ctx.save(); ctx.strokeStyle = tc.error; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(pad.l, yLim); ctx.lineTo(w - pad.r, yLim); ctx.stroke(); ctx.restore();
+      ctx.font = '12px ui-monospace, monospace'; ctx.fillStyle = tc.error; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+      ctx.fillText(`Fig.1 E_AS = ${rNow.eas.toFixed(0)} mJ`, pad.l + 6, Math.max(pad.t + 14, yLim - 3));
+
+      const curveColors = { min: tc.error, typ: tc.c1, max: tc.c2 };
+      const plot = (pts, col, lw, alpha = 1) => {
+        ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
+        let started = false;
+        pts.forEach(([v, e]) => {
+          if (e === null) return;
+          const x = xOf(v), y = yOf(e);
+          if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+        });
+        ctx.stroke(); ctx.restore();
+      };
+      // Draw unselected curves dimmed & thin first, then active curve bold on top
+      ['max', 'typ', 'min'].forEach(k => {
+        if (k !== soaState.vclKey) plot(curves[k], curveColors[k], 1.5, 0.45);
+      });
+      plot(curves[soaState.vclKey], curveColors[soaState.vclKey], 3.5, 1.0);
+
+      const cx = xOf(soaState.V_bat), cy = yOf(rNow.ecl_mJ);
+      const dotCol = curveColors[soaState.vclKey];
+      ctx.fillStyle = dotCol; ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = tc.card; ctx.lineWidth = 2; ctx.stroke();
+
+      ctx.font = '12px ui-monospace, monospace'; ctx.fillStyle = tc.fg;
+      const lblRight = soaState.V_bat > 17;
+      ctx.textAlign = lblRight ? 'right' : 'left';
+      ctx.textBaseline = cy < pad.t + 26 ? 'top' : 'bottom';
+      ctx.fillText(`Now @ ${rNow.V_cl.toFixed(0)}V: ${rNow.ecl_mJ.toFixed(1)} mJ`, cx + (lblRight ? -9 : 9), cy < pad.t + 26 ? cy + 8 : cy - 8);
+
+      ctx.fillStyle = tc.muted; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      for (let i = 0; i <= 4; i++) ctx.fillText(`${(maxE * (1 - i / 4)).toFixed(0)}mJ`, pad.l - 6, pad.t + (ph * i) / 4);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      for (let v = 6; v <= 24; v += 3) ctx.fillText(`${v}V`, xOf(v), pad.t + ph + 7);
+      ctx.fillStyle = tc.fg; ctx.font = '12px system-ui, sans-serif';
+      ctx.fillText('Battery Voltage V_BAT (V)', pad.l + pw / 2, h - 15);
+    }
+
+    document.querySelectorAll('.soa-preset').forEach(b => b.addEventListener('click', () => {
+      soaState = { ...SOA_PRESETS[b.dataset.preset] };
+      syncSoaControls(); renderSoa();
+    }));
+    ['soaVcl', 'soaPcb', 'soaRds'].forEach(id => {
+      document.getElementById(id).addEventListener('change', (e) => {
+        if (id === 'soaVcl') soaState.vclKey = e.target.value;
+        if (id === 'soaPcb') soaState.pcb = e.target.value;
+        if (id === 'soaRds') soaState.rdsKey = e.target.value;
+        renderSoa();
+      });
+    });
+
+    // =========================================================================
+    // 6. TAB 3 — TOP-DOWN ANALOG VLSI DESIGN FLOW
+    // =========================================================================
+    let flowState = { TA: 85, Tjmax: 150, thetaJA: 23.3, Iout: 4.0, duty: 25, Linj: 15, Vbat: 14, rpm: 4000, RonSp: 100 };
+    let flowStep = 4;
+
+    const FLOW_INPUT_SPECS = [
+      { key: 'TA', label: 'T_A,max (°C)', step: 5 },
+      { key: 'Tjmax', label: 'T_j,max (°C)', step: 5 },
+      { key: 'thetaJA', label: 'θ_JA (°C/W)', step: 1 },
+      { key: 'Iout', label: 'I_out (A)', step: 0.2 },
+      { key: 'duty', label: 'Duty (%)', step: 5 },
+      { key: 'Linj', label: 'L_inj (mH)', step: 1 },
+      { key: 'Vbat', label: 'V_BAT (V)', step: 0.5 },
+      { key: 'rpm', label: 'Engine RPM', step: 200 },
+      { key: 'RonSp', label: 'R_on,sp (mΩ·mm²)', step: 10 }
+    ];
+
+    function buildFlowInputs() {
+      const box = document.getElementById('flowInputs');
+      box.innerHTML = '';
+      FLOW_INPUT_SPECS.forEach(s => {
+        const l = document.createElement('label');
+        l.className = 'flex flex-col gap-1';
+        l.innerHTML = `<span class="text-[var(--muted-foreground)]">${s.label}</span>
+          <input id="fl_${s.key}" type="number" step="${s.step}" value="${flowState[s.key]}"
+                 class="px-2 py-1 rounded border border-[var(--card-border)] bg-[var(--secondary)] text-[var(--foreground)] font-mono tabular-nums w-full" />`;
+        box.appendChild(l);
+        l.querySelector('input').addEventListener('input', (e) => {
+          const val = parseFloat(e.target.value);
+          if (Number.isFinite(val)) { flowState[s.key] = val; renderFlow(); }
+        });
+      });
+    }
+
+    function renderFlow() {
+      const f = flowState;
+      const Pmax = Math.max(0.1, (f.Tjmax - f.TA) / Math.max(1, f.thetaJA));
+      const D = Math.max(0.01, Math.min(1, f.duty / 100));
+      const Rds150_allow = (Pmax / Math.max(0.01, f.Iout * f.Iout * D)) * 1e3; // mΩ
+      const Rds25_allow = Rds150_allow / (44 / 25); // BV1LB025 ratio = 1.76×
+      const A_cond = f.RonSp / Math.max(1, Rds25_allow); // mm²
+
+      const Vcl = 42.0;
+      const Emag_mJ = 0.5 * (f.Linj * 1e-3) * f.Iout * f.Iout * 1e3;
+      const Ecl_mJ = Emag_mJ * (Vcl / Math.max(1, Vcl - f.Vbat));
+      const fInj = f.rpm / 120.0;
+      const Pcl_avg = Ecl_mJ * 1e-3 * fInj;
+      const Pcond_avg = f.Iout * f.Iout * D * 0.044; // BV1LB025EFJ-C typ R_DS(on) @ 150°C = 44 mΩ
+      const Ptot_avg = Pcond_avg + Pcl_avg;
+      const Prem = Pmax - Pcl_avg;
+      const Eas_lim = easLimit(f.Iout, f.TA);
+      const clampDominated = Pcl_avg > 0.5 * Pmax || Ecl_mJ > Eas_lim;
+
+      // Live Power-Budget Split Bar
+      const pctCond = Math.min(100, (Pcond_avg / Pmax) * 100);
+      const pctClamp = Math.min(100 - pctCond, (Pcl_avg / Pmax) * 100);
+      const pctTot = (Ptot_avg / Pmax) * 100;
+      document.getElementById('flowBarCond').style.width = `${pctCond}%`;
+      document.getElementById('flowBarClamp').style.width = `${pctClamp}%`;
+      const bTxt = document.getElementById('flowBudgetText');
+      bTxt.textContent = `${Ptot_avg.toFixed(2)} W used / ${Pmax.toFixed(2)} W max (${pctTot.toFixed(0)}%)`;
+      bTxt.style.color = pctTot > 100 ? 'var(--error)' : pctTot > 75 ? 'var(--warning)' : 'var(--success)';
+      document.getElementById('flowBudgetLegend').innerHTML =
+        `<span><strong style="color:var(--chart-2)">■</strong> P_cond (44 mΩ): ${Pcond_avg.toFixed(2)} W (${((Pcond_avg/Pmax)*100).toFixed(0)}%)</span>` +
+        `<span><strong style="color:var(--error)">■</strong> P_clamp (${f.rpm} RPM): ${Pcl_avg.toFixed(2)} W (${((Pcl_avg/Pmax)*100).toFixed(0)}%)</span>` +
+        `<span>Margin: ${(Pmax - Ptot_avg).toFixed(2)} W</span>`;
+
+      const steps = [
+        { n: 1, title: 'Package Power Budget', val: `${Pmax.toFixed(2)} W`, sub: `(${f.Tjmax}−${f.TA}) / ${f.thetaJA}`,
+          eq: `P_max = (T_j,max − T_A,max) / θ_JA = ${Pmax.toFixed(2)} W`,
+          note: `On BV1LB025EFJ-C (HTSOP-J8), moving from 1s (121.7 °C/W) to 2s2p (23.3 °C/W) multiplies P_max by 5.2×!` },
+        { n: 2, title: 'Power Law (P = I²R)', val: `${Rds25_allow.toFixed(1)} mΩ`, sub: `hot ≤ ${Rds150_allow.toFixed(0)} mΩ`,
+          eq: `R_DS(150°C) ≤ P_max / (I²·D) = ${Rds150_allow.toFixed(1)} mΩ  →  ÷1.76 = ${Rds25_allow.toFixed(1)} mΩ @ 25 °C`,
+          note: `BV1LB025EFJ-C gives 25.0 mΩ typ (44.0 mΩ @ 150 °C) — ${Rds25_allow >= 25 ? 'meets' : 'tight vs.'} pure conduction target.` },
+        { n: 3, title: 'Voltage Class & Area', val: `${A_cond.toFixed(2)} mm²`, sub: `BV_DSS > 54 V (V_CL,max)`,
+          eq: `A_FET,cond = R_on,sp / R_DS(25°C) = ${f.RonSp} / ${Rds25_allow.toFixed(1)} = ${A_cond.toFixed(2)} mm²`,
+          note: `V_OUT(CL) max is 54 V, so the BCD LDMOS breakdown BV_DSS must exceed 54 V even at −40 °C (positive tempco).` },
+        { n: 4, title: '★ Clamp-Energy Loop-Back', val: `${Ecl_mJ.toFixed(1)} mJ`, sub: `P_CL = ${Pcl_avg.toFixed(2)} W avg`,
+          eq: `E_CL ≈ ½LI²·(42/(42−${f.Vbat})) = ${Ecl_mJ.toFixed(1)} mJ vs E_AS ${Eas_lim.toFixed(0)} mJ | P_rem = ${Prem.toFixed(2)} W`,
+          note: clampDominated
+            ? `CLAMP-SOA LIMITED! Active clamping steals ${((Pcl_avg/Pmax)*100).toFixed(0)}% of P_max — you must grow LDMOS area beyond Step 3 or lower RPM/L.`
+            : `R_DS(on) LIMITED. Active clamp fits comfortably inside P_max (${((Pcl_avg/Pmax)*100).toFixed(0)}% used) and Fig. 1 E_AS.` },
+        { n: 5, title: 'OCP, Dual TSD & OLD', val: `OCP 50 A`, sub: `TSD 180/160 · Δ75/45`,
+          eq: `OCP 35–65 A ≥ I_out(${f.Iout}A) | I_OUT(L)@150°C = 50 µA max (OLD must exceed this!)`,
+          note: `BV1LB025EFJ-C signals OCP/TSD via I_IN(H2) ≤ 1000 µA (no ST pin, no OLD). Fuel-injector variants add OLD with blanking > t_demag.` },
+        { n: 6, title: 'Gate Drive & Layout', val: `0.3 V/µs`, sub: `EXP-PAD = OUT + 330 Ω`,
+          eq: `t_ON=50 µs, t_OFF=60 µs · Via pitch 1.2 mm / Ø 0.3 mm (p. 6–7) · R_IN ≥ 330 Ω (p. 20)`,
+          note: `Star GND separates high-current GND 5–8 from small-signal return (Note 2). Add 330 Ω on IN to guard the parasitic BJT when OUT < −0.3 V.` }
+      ];
+
+      const grid = document.getElementById('flowCards');
+      grid.innerHTML = '';
+      steps.forEach(s => {
+        const card = document.createElement('button');
+        card.className = 'text-left bg-[var(--card)] border rounded-xl p-3.5 transition hover:opacity-95 min-w-0';
+        card.style.borderColor = s.n === flowStep ? 'var(--primary)' : (s.n === 4 && clampDominated ? 'var(--error)' : 'var(--border)');
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="font-semibold text-[var(--muted-foreground)]">Step ${s.n}</span>
+            <span class="font-mono text-[var(--primary)]">${s.sub}</span>
+          </div>
+          <div class="text-sm font-semibold text-[var(--foreground)] mt-1">${s.title}</div>
+          <div class="text-lg font-bold font-mono tabular-nums mt-1 ${s.n === 4 && clampDominated ? 'text-[var(--error)]' : 'text-[var(--foreground)]'}">${s.val}</div>
+        `;
+        card.addEventListener('click', () => { flowStep = s.n; renderFlow(); });
+        grid.appendChild(card);
+      });
+
+      const cur = steps[flowStep - 1];
+      document.getElementById('flowDetailTitle').textContent = `Step ${cur.n}: ${cur.title}`;
+      const diag = document.getElementById('flowDiagnosisBadge');
+      diag.textContent = clampDominated ? 'CLAMP-SOA LIMITED (GROW AREA)' : 'R_DS(on) LIMITED (AREA OK)';
+      diag.style.color = clampDominated ? 'var(--error)' : 'var(--success)';
+      diag.style.borderColor = clampDominated ? 'var(--error)' : 'var(--success)';
+      document.getElementById('flowDetailBody').innerHTML = `
+        <div class="bg-[var(--secondary)] border border-[var(--card-border)] rounded-lg p-3 font-mono text-xs">${cur.eq}</div>
+        <div class="text-[var(--foreground)] leading-relaxed">${cur.note}</div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. TAB 4 — PAGE 8 TRANSIENT THERMAL RESISTANCE PLOT
+    // =========================================================================
+    function drawZth() {
+      const c = document.getElementById('zthCanvas');
+      const { ctx, w, h } = prepCanvas(c, 280);
+      const tc = getTC();
+      const pad = { l: 56, r: 22, t: 18, b: 36 };
+      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      const xOf = t => pad.l + ((Math.log10(t) - (-4)) / 7) * pw; // 1e-4 .. 1e3
+      const yOf = z => pad.t + ph - ((Math.log10(Math.max(0.1, z)) - (-1)) / 3.5) * ph; // 0.1 .. 316
+
+      ctx.strokeStyle = tc.border; ctx.setLineDash([3, 3]);
+      [0.1, 1, 10, 100].forEach(z => { const y = yOf(z); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke(); });
+      [1e-4, 1e-3, 1e-2, 1e-1, 1, 10, 100, 1000].forEach(t => { const x = xOf(t); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke(); });
+      ctx.setLineDash([]); ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+      const drawPcb = (pcb, col, dash) => {
+        ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 2.2; if (dash) ctx.setLineDash(dash);
+        ctx.beginPath();
+        for (let i = 0; i <= 140; i++) {
+          const t = Math.pow(10, -4 + (7 * i) / 140);
+          const x = xOf(t), y = yOf(zthAt(pcb, t));
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke(); ctx.restore();
+      };
+      drawPcb('1s', tc.error, [6, 4]);
+      drawPcb('2s', tc.fg, null);
+      drawPcb('2s2p', tc.c2, [8, 3, 2, 3]);
+
+      ctx.font = '12px ui-monospace, monospace'; ctx.fillStyle = tc.muted;
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      [0.1, 1, 10, 100].forEach(z => ctx.fillText(`${z}`, pad.l - 6, yOf(z)));
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      [[1e-4, '0.1ms'], [1e-3, '1ms'], [1e-2, '10ms'], [1, '1s'], [100, '100s'], [1000, '1ks']].forEach(([t, lbl]) => ctx.fillText(lbl, xOf(t), pad.t + ph + 7));
+      ctx.fillStyle = tc.fg; ctx.font = '12px system-ui, sans-serif';
+      ctx.fillText('Single Pulse Duration t [s]   (y-axis: Z_θJA [°C/W])', pad.l + pw / 2, h - 15);
+    }
+
+    // =========================================================================
+    // 8. TAB 5 — 2D SAFE-ZONE MAP & CROSS-PAGE DATASHEET AUDIT
+    // =========================================================================
+    const MAP_COLS = 18; // I0: 0.5 .. 5.0 A
+    const MAP_ROWS = 14; // L:  2 .. 30 mH
+    let mapState = { Vbat: 14.0, rpm: 3500, TA: 85, pcb: '2s2p', vcl: 42 };
+    let mapHover = null; // { c, r }
+    let mapGridCache = null;
+    let mapGeom = { l: 58, t: 16, pw: 400, ph: 240 };
+
+    function computeMapCell(I0, L_mH, st) {
+      const L = L_mH * 1e-3;
+      const R_L = Math.max(0.5, st.Vbat / I0);
+      const dV = st.vcl - st.Vbat;
+      if (dV <= 0.1) {
+        return { I0, L_mH, ecl_mJ: Infinity, eas: 0, t_demag_ms: Infinity, tj_avg: st.TA, tj_peak: Infinity, failEas: true, failTj: true, status: 'BOTH' };
+      }
+      const ratio = (I0 * R_L) / dV;
+      const t_demag = (L / R_L) * Math.log(1 + ratio);
+      const E_cl = st.vcl * (L / R_L) * (I0 - (dV / R_L) * Math.log(1 + ratio));
+      const P_cl_avg = E_cl * (st.rpm / 120.0);
+      const P_cond_avg = I0 * I0 * 0.032 * 0.25;
+      const P_avg = P_cl_avg + P_cond_avg;
+      const tj_avg = st.TA + P_avg * THETA_JA[st.pcb];
+      const tj_peak = tj_avg + st.vcl * I0 * zthAt(st.pcb, t_demag * 0.65);
+      const eas = easLimit(I0, tj_avg);
+      const ecl_mJ = E_cl * 1e3;
+      const failEas = ecl_mJ > eas;
+      const failTj = tj_peak > 150.0;
+      const status = (failEas && failTj) ? 'BOTH' : failEas ? 'EAS' : failTj ? 'TJ' : 'SAFE';
+      return { I0, L_mH, ecl_mJ, eas, t_demag_ms: t_demag * 1e3, tj_avg, tj_peak, failEas, failTj, status };
+    }
+
+    function updateMapInspector(cell) {
+      if (!cell) return;
+      const badge = document.getElementById('mapCellBadge');
+      const labels = {
+        SAFE: ['SAFE (GO)', 'var(--success)', 'Inside both Fig. 1 E_AS and 150 °C peak limit. BV1LB025EFJ-C handles this load cleanly on the selected PCB.'],
+        TJ: ['THERMAL LIMIT', 'var(--warning)', 'Single-pulse E_AS fits, but repetitive pulsing pushes T_j,peak above 150 °C. Upgrade PCB (1s → 2s2p), lower RPM, or add heatsinking.'],
+        EAS: ['CLAMP SOA FAIL', 'var(--error)', 'Per-pulse E_CL exceeds Fig. 1 E_AS! Remember Caution 3: Dual TSD is OFF during clamping. Lower L/I₀ or add an external clamp/freewheel path.'],
+        BOTH: ['DUAL FAIL', 'var(--error)', 'Violates both single-pulse E_AS and 150 °C junction limit! Use a higher-energy IPD, freewheeling diode, or external clamp.']
+      };
+      const [txt, col, adv] = labels[cell.status];
+      badge.textContent = txt;
+      badge.style.color = col;
+      badge.style.borderColor = col;
+      document.getElementById('mapCellMetrics').innerHTML =
+        `<div>I₀: ${cell.I0.toFixed(2)} A</div><div>L: ${cell.L_mH.toFixed(1)} mH</div>` +
+        `<div>E_CL: ${cell.ecl_mJ.toFixed(1)} mJ</div><div>Fig.1 E_AS: ${cell.eas.toFixed(0)} mJ</div>` +
+        `<div>t_demag: ${cell.t_demag_ms.toFixed(2)} ms</div><div>T_j,peak: ${cell.tj_peak.toFixed(1)} °C</div>`;
+      document.getElementById('mapCellAdvice').textContent = adv;
+    }
+
+    function drawSafeMap() {
+      const c = document.getElementById('safeMapCanvas');
+      if (!c) return;
+      const { ctx, w, h } = prepCanvas(c, 310);
+      const tc = getTC();
+      const pad = { l: 58, r: 16, t: 16, b: 40 };
+      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      mapGeom = { l: pad.l, t: pad.t, pw, ph };
+
+      const cw = pw / MAP_COLS, ch = ph / MAP_ROWS;
+      const grid = [];
+      let nSafe = 0, nTj = 0, nFail = 0;
+
+      for (let r = 0; r < MAP_ROWS; r++) {
+        const L_mH = 2 + (r / (MAP_ROWS - 1)) * 28;
+        const rowArr = [];
+        for (let col = 0; col < MAP_COLS; col++) {
+          const I0 = 0.5 + (col / (MAP_COLS - 1)) * 4.5;
+          const cell = computeMapCell(I0, L_mH, mapState);
+          rowArr.push(cell);
+          if (cell.status === 'SAFE') nSafe++;
+          else if (cell.status === 'TJ') nTj++;
+          else nFail++;
+
+          const x = pad.l + col * cw;
+          const y = pad.t + (MAP_ROWS - 1 - r) * ch;
+          ctx.fillStyle = cell.status === 'SAFE' ? tc.success : cell.status === 'TJ' ? tc.warning : tc.error;
+          ctx.globalAlpha = cell.status === 'BOTH' ? 0.96 : 0.76;
+          ctx.fillRect(x + 0.5, y + 0.5, cw - 1, ch - 1);
+          if (cell.status === 'BOTH') {
+            ctx.save(); ctx.globalAlpha = 0.35; ctx.strokeStyle = tc.card; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(x + 2, y + ch - 2); ctx.lineTo(x + cw - 2, y + 2); ctx.stroke(); ctx.restore();
+          }
+        }
+        grid.push(rowArr);
+      }
+      ctx.globalAlpha = 1;
+      mapGridCache = grid;
+
+      ctx.strokeStyle = tc.border; ctx.lineWidth = 1.2;
+      ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+      // Highlight hovered/selected cell
+      if (mapHover && grid[mapHover.r] && grid[mapHover.r][mapHover.c]) {
+        const hx = pad.l + mapHover.c * cw;
+        const hy = pad.t + (MAP_ROWS - 1 - mapHover.r) * ch;
+        ctx.strokeStyle = tc.fg; ctx.lineWidth = 2.5;
+        ctx.strokeRect(hx + 1, hy + 1, cw - 2, ch - 2);
+        updateMapInspector(grid[mapHover.r][mapHover.c]);
+      }
+
+      // Axes & Labels (min 12px)
+      ctx.font = '12px ui-monospace, monospace'; ctx.fillStyle = tc.muted;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      [0.5, 1.5, 2.5, 3.5, 4.5].forEach(iv => {
+        const cx = pad.l + ((iv - 0.5) / 4.5) * pw;
+        ctx.fillText(`${iv.toFixed(1)}A`, cx, pad.t + ph + 6);
+      });
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      [2, 10, 20, 30].forEach(lv => {
+        const cy = pad.t + ph - ((lv - 2) / 28) * ph;
+        ctx.fillText(`${lv}mH`, pad.l - 6, cy);
+      });
+      ctx.fillStyle = tc.fg; ctx.font = '12px system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.fillText('Peak Output Current I₀ [A]   (y-axis: Load Inductance L [mH])', pad.l + pw / 2, h - 2);
+
+      document.getElementById('mapSummaryCounts').textContent =
+        `Grid (${MAP_COLS * MAP_ROWS} pts): ${nSafe} Safe · ${nTj} Thermal · ${nFail} Clamp Fail`;
+    }
+
+    function bindMapPointer() {
+      const c = document.getElementById('safeMapCanvas');
+      const pick = (ev) => {
+        const rect = c.getBoundingClientRect();
+        const x = ev.clientX - rect.left, y = ev.clientY - rect.top;
+        const { l, t, pw, ph } = mapGeom;
+        if (x < l || x > l + pw || y < t || y > t + ph) return;
+        const col = Math.min(MAP_COLS - 1, Math.max(0, Math.floor(((x - l) / pw) * MAP_COLS)));
+        const rowFromTop = Math.min(MAP_ROWS - 1, Math.max(0, Math.floor(((y - t) / ph) * MAP_ROWS)));
+        const r = MAP_ROWS - 1 - rowFromTop;
+        mapHover = { c: col, r };
+        drawSafeMap();
+      };
+      c.addEventListener('mousemove', pick);
+      c.addEventListener('click', pick);
+    }
+
+    function renderRinChecker() {
+      const vohEl = document.getElementById('rinVoh');
+      const rEl = document.getElementById('rinR');
+      if (!vohEl || !rEl) return;
+      const voh = parseFloat(vohEl.value);
+      const rIn = parseFloat(rEl.value);
+      document.getElementById('rinValVoh').textContent = `${voh.toFixed(1)} V`;
+      document.getElementById('rinValR').textContent = `${Math.round(rIn)} Ω`;
+
+      const vNormTyp = voh - 85e-6 * rIn;
+      const vNormMax = voh - 170e-6 * rIn;
+      const vFault = voh - 1000e-6 * rIn;
+      const dropFault = 1000e-6 * rIn;
+      const faultFail = vFault < 3.5;
+
+      document.getElementById('rinNormV').textContent = `${vNormTyp.toFixed(2)} V / ${vNormMax.toFixed(2)} V`;
+      document.getElementById('rinNormSub').textContent = vNormMax < 3.5
+        ? `Drop ${(170e-6 * rIn).toFixed(2)} V — below 3.5 V rec. min (p. 5)`
+        : `Drop ${(170e-6 * rIn).toFixed(2)} V — clean ON margin (≥ 3.5 V)`;
+
+      const fv = document.getElementById('rinFaultV');
+      fv.textContent = `${vFault.toFixed(2)} V`;
+      fv.style.color = faultFail ? 'var(--error)' : 'var(--success)';
+      document.getElementById('rinFaultSub').textContent = faultFail
+        ? `−${dropFault.toFixed(2)} V drop → BELOW V_IN(TH) max (3.5 V)! Fault-chatter risk.`
+        : `−${dropFault.toFixed(2)} V drop → safely ≥ 3.5 V during OCP/TSD!`;
+
+      const rv = document.getElementById('rinVerdict');
+      if (rIn < 330) {
+        rv.textContent = 'LOW R_IN (OUT < −0.3 V RISK)';
+        rv.style.color = 'var(--warning)'; rv.style.borderColor = 'var(--warning)';
+      } else if (faultFail) {
+        rv.textContent = 'FAULT-CHATTER RISK (< 3.5 V)';
+        rv.style.color = 'var(--error)'; rv.style.borderColor = 'var(--error)';
+      } else {
+        rv.textContent = 'SAFE (PASS)';
+        rv.style.color = 'var(--success)'; rv.style.borderColor = 'var(--success)';
+      }
+    }
+
+    // Wire Tab 5 controls
+    [['mapVbat', 'Vbat', 'mapValVbat', v => `${v.toFixed(1)} V`],
+     ['mapRpm',  'rpm',  'mapValRpm',  v => `${Math.round(v)}`],
+     ['mapTa',   'TA',   'mapValTa',   v => `${Math.round(v)} °C`]].forEach(([id, key, lblId, fmt]) => {
+      const el = document.getElementById(id);
+      const handler = () => {
+        mapState[key] = parseFloat(el.value);
+        document.getElementById(lblId).textContent = fmt(mapState[key]);
+        drawSafeMap();
+      };
+      el.addEventListener('input', handler);
+      el.addEventListener('change', handler);
+    });
+    document.getElementById('mapPcb').addEventListener('change', (e) => { mapState.pcb = e.target.value; drawSafeMap(); });
+    document.getElementById('mapVcl').addEventListener('change', (e) => { mapState.vcl = parseFloat(e.target.value); drawSafeMap(); });
+    ['rinVoh', 'rinR'].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', renderRinChecker);
+      el.addEventListener('change', renderRinChecker);
+    });
+    bindMapPointer();
+
+    // =========================================================================
+    // 9. TAB 0 — ZERO-TO-HERO BASICS SANDBOX & 22-TERM GLOSSARY
+    // =========================================================================
+    const GLOSS_CAT_META = {
+      basics:  { label: 'Basics',        color: 'var(--primary)' },
+      loss:    { label: 'Loss',          color: 'var(--chart-3)' },
+      clamp:   { label: 'Clamp',         color: 'var(--error)' },
+      protect: { label: 'Protection',    color: 'var(--warning)' },
+      thermal: { label: 'Thermal & PCB', color: 'var(--chart-2)' },
+      audit:   { label: 'Audit Catch',   color: 'var(--chart-1)' }
+    };
+
+    const GLOSSARY_TERMS = [
+      {
+        term: 'IPD (Intelligent Power Device)', cat: 'basics', origin: 'Industry term · Datasheet p. 1',
+        plain: 'A rugged power switch packed with built-in brain/bodyguards (clamp, current limit, heat shutdown) on one chip, so a tiny microcontroller can safely drive heavy car loads.',
+        why: 'Replaces a relay + external Zener + fuse + sensing circuit in one HTSOP-J8 package (BV1LB025EFJ-C, AEC-Q100 Grade 1).'
+      },
+      {
+        term: 'Low-Side Switch & LDMOS', cat: 'basics', origin: 'Laterally Diffused MOS · p. 1, 3',
+        plain: '“Low-Side” means the switch sits between the fuel injector coil and Ground (0 V), not on the +12 V battery wire. LDMOS is a high-voltage silicon transistor shaped to survive 42–54 V spikes.',
+        why: 'Cheaper and simpler to drive with 3.5–5 V MCU logic than a high-side switch (no charge pump needed).'
+      },
+      {
+        term: 'Solenoid / Inductor (L & R_coil)', cat: 'basics', origin: 'Electromagnetic valve · Physics',
+        plain: 'A fuel injector is a copper wire coil (L ≈ 10–15 mH) with resistance R_coil (3.2–12 Ω). Copper resistance drops in winter (α_Cu = 0.00393 /°C) — roughly −26% at −40 °C!',
+        why: 'Cold −40 °C coils draw higher current than warm coils, creating the worst-case magnetic energy spike.'
+      },
+      {
+        term: 'V_BAT (Battery Voltage & Jump-Start)', cat: 'basics', origin: 'Car 12 V bus · p. 5, 9',
+        plain: 'Real car voltage is never exactly 12 V: normal running is ~13.5–14.5 V, weak cranking drops to 6 V, and jump-start hits 18–24 V.',
+        why: 'Higher V_BAT raises BOTH peak coil current AND reduces clamp headroom (V_CL − V_BAT), multiplying heat.'
+      },
+      {
+        term: 'I₀ / I_OUT(START) (Peak Turn-Off Current)', cat: 'basics', origin: 'Datasheet p. 4, Fig. 1',
+        plain: 'The exact current flowing through the coil the instant the switch commands OFF. Think of it as the speed of a moving truck right before you slam the brakes.',
+        why: 'Magnetic energy grows with current SQUARED (E_mag = ½·L·I₀²). Doubling current quadruples stored energy!'
+      },
+      {
+        term: 'R_DS(on) & Power Law (P = I²·R)', cat: 'loss', origin: 'Drain-to-Source ON Resistance · p. 9, Fig. 6',
+        plain: 'Even when fully ON, the switch acts like a tiny resistor creating heat P = I²·R. Like most silicon, it gets MORE resistive when hot.',
+        why: 'BV1LB025EFJ-C typ is 25.0 mΩ @ 25 °C → 44.0 mΩ @ 150 °C (1.76× hotter; max corner 32.5 → 62.5 mΩ = 1.92×).'
+      },
+      {
+        term: 'R_on,sp (Specific On-Resistance)', cat: 'loss', origin: 'Process FoM (mΩ·mm²) · Analog VLSI',
+        plain: 'Measures how good the silicon technology is: resistance multiplied by chip area. To halve R_DS(on), you must double the silicon area (more cost!).',
+        why: 'Links system power budget directly to die size: Area = R_on,sp / R_DS(on)(25 °C).'
+      },
+      {
+        term: 'Slew Rate (SR = 0.3 V/µs) & E_sw', cat: 'loss', origin: 'Edge speed · p. 9, Figs. 13–16',
+        plain: 'Instead of snapping ON/OFF instantaneously (which blasts radio noise/EMI), the chip ramps voltage smoothly at 0.3 V/µs typ (t_ON = 50 µs, t_OFF = 60 µs).',
+        why: 'While voltage and current overlap during that ramp, brief switching heat (E_sw) is generated — usually ~1% of a high-I clamp cycle.'
+      },
+      {
+        term: 'Active Clamp (V_OUT(CL) = 42–54 V)', cat: 'clamp', origin: 'Built-in Zener stack · p. 9, Fig. 8',
+        plain: 'A smart pressure-relief valve: when the coil kicks upward at turn-off, internal Zener diodes softly turn the LDMOS back ON just enough to hold OUT safely at 42–54 V.',
+        why: 'Protects the transistor from avalanche destruction without needing an external diode across every injector wire.'
+      },
+      {
+        term: 'Headroom (V_CL − V_BAT) & Battery Factor', cat: 'clamp', origin: 'Net braking voltage · Physics',
+        plain: 'The clamp brakes at V_CL while the battery keeps pushing at V_BAT. Net stopping push is V_CL − V_BAT. Total chip heat ≈ E_mag × V_CL / (V_CL − V_BAT).',
+        why: '42 V (min clamp) gives LESS headroom than 54 V (max), so the battery keeps pushing longer — 42 V is ALWAYS the hotter worst case!'
+      },
+      {
+        term: 't_demag (Demagnetization Time)', cat: 'clamp', origin: 'Stopping time · Physics',
+        plain: 'How long (in ms) the Active Clamp stays ON bringing coil current smoothly down from I₀ back to 0 A: t_demag = (L/R_L)·ln(1 + I₀·R_L/(V_CL − V_BAT)).',
+        why: 'Any Open-Load Diagnostic (OLD) check MUST wait longer than t_demag, and higher RPM leaves less cool-down time between pulses.'
+      },
+      {
+        term: 'E_mag, E_bat, E_CL (Energy Accounting)', cat: 'clamp', origin: 'Conservation of energy (mJ) · Physics',
+        plain: 'During turn-off: Coil Energy (E_mag) + Extra Battery Push (E_bat) = Chip Heat (E_CL) + Coil Wire Heat (E_R). Measured in millijoules (1 mJ = 1 W for 1 ms).',
+        why: 'In our High-I Solenoid case (15 mH, 3.2 Ω), Active Clamp E_CL = 110.1 mJ is 97.2% of ALL silicon heat per cycle!'
+      },
+      {
+        term: 'Fig. 1 E_AS vs. E_AR', cat: 'clamp', origin: 'Single vs. Repetitive Energy · p. 4, Fig. 1',
+        plain: 'E_AS is the maximum single-pulse energy the chip can absorb safely (220 mJ @ 4 A, 25 °C → 140 mJ @ 4 A, 150 °C, footnote *2 not 100% tested). E_AR is the repetitive rating.',
+        why: 'Fuel injectors clamp billions of times over a car’s lifetime — always check if E_AR derating applies internally!'
+      },
+      {
+        term: 'SOA & Clamp-SOA vs. R_DS(on) Limited', cat: 'clamp', origin: 'Safe Operating Area · System Architecture',
+        plain: 'SOA is the map of voltage, current, time, and energy where the silicon survives. Sometimes the chip only needs to grow bigger to handle clamp heat, not to lower R_DS(on).',
+        why: 'Knowing whether a design is Clamp-SOA limited vs. R_DS(on) limited is the #1 architectural decision (see Tab 3!).'
+      },
+      {
+        term: 'OCP (Overcurrent Protection)', cat: 'protect', origin: 'I_OUT(LIM) · p. 4, 9, Fig. 17',
+        plain: 'If a harness wire shorts straight to the 12 V battery, OCP caps current so the chip does not explode instantly — like a speed governor.',
+        why: 'BV1LB025EFJ-C limits at 35 min / 50 typ / 65 A max (abs max 35 A inside limited). Instant power jumps to ~600 W until TSD trips!'
+      },
+      {
+        term: 'Dual TSD™ (Absolute + Dynamic ΔTj)', cat: 'protect', origin: 'Thermal Shutdown · p. 9, Fig. 20 (p. 18)',
+        plain: 'Two thermometers inside one chip! Absolute TSD trips when the hotspot hits 180 °C (releases 160 °C). Dynamic ΔTj trips when the power transistor jumps 75 °C above the control block (releases 45 °C).',
+        why: 'Dynamic ΔTj catches sudden short circuits MUCH faster than waiting for the whole die to reach 180 °C. Hysteresis prevents buzzing.'
+      },
+      {
+        term: 'Caution 3 (TSD Off During Clamp!)', cat: 'protect', origin: 'Critical datasheet warning · p. 4 & p. 19',
+        plain: 'During inductive turn-off Active Clamping, Dual TSD does NOT operate! The chip cannot shut itself off to escape a clamp spike.',
+        why: 'Never assume TSD will save an oversized inductor turn-off — staying inside Fig. 1 E_AS is the ONLY protection!'
+      },
+      {
+        term: 'OLD (Open Load Detection) & I_OUT(L)', cat: 'protect', origin: 'Off-state leakage · p. 9, Fig. 7',
+        plain: 'OLD checks if an injector cable came unplugged while OFF. NOTE: BV1LB025EFJ-C itself does NOT include OLD (dedicated multi-ch fuel-injector chips add it).',
+        why: 'Off-state leakage I_OUT(L) hits 50 µA max @ 150 °C, 18 V — any OLD pull-down circuit must sit cleanly above 50 µA to prevent false warnings.'
+      },
+      {
+        term: 'I_IN(H1) / I_IN(H2) (Fault Signal)', cat: 'protect', origin: 'Input pin current · p. 9',
+        plain: 'HTSOP-J8 has no dedicated Status (ST) fault pin! Normal ON input current is I_IN(H1) = 85 µA typ (170 max). When OCP or TSD trips, it jumps to I_IN(H2) ≤ 1000 µA.',
+        why: 'Clever pin-saving trick letting the MCU sense faults by measuring IN-pin current — but it interacts with R_IN (see Audit Catch!).'
+      },
+      {
+        term: 'T_A, T_j, θ_JA & Z_θJA(t) (Foster Fit)', cat: 'thermal', origin: 'Thermal model · p. 5–8',
+        plain: 'T_A is ambient air (under the hood ~85–125 °C); T_j is silicon hotspot (max 150 °C op). θ_JA is steady DC resistance to air; Z_θJA(t) adds time via a 4-stage RC Foster model.',
+        why: 'Short pulses only heat the tiny silicon surface (stage 1: 0.35 ms), while long pulses heat the entire PCB copper (stage 4: 22–40 s).'
+      },
+      {
+        term: 'PCB Stacks (1s / 2s / 2s2p) & EXP-PAD', cat: 'thermal', origin: 'JESD51 boards · p. 3, 5–7',
+        plain: '1s = 1 copper layer (121.7 °C/W), 2s = 2 layers (34.0 °C/W), 2s2p = 4 layers with thermal vias (23.3 °C/W). On this chip, EXP-PAD = OUT (Drain, 0–54 V), NOT Ground!',
+        why: 'Moving 1s → 2s2p gives 5.2× more power headroom. Never short the exposed pad to GND — isolate it and use thermal vias (1.2 mm pitch).'
+      },
+      {
+        term: 'Parasitic BJT & R_IN ≥ 330 Ω Trap', cat: 'audit', origin: 'Cross-page catch · p. 9 × p. 20 Note 10',
+        plain: 'If OUT dips below −0.3 V (ground bounce), a hidden parasitic transistor pulls current out of the MCU IN pin. Note 10 advises adding R_IN ≥ 330 Ω to protect the MCU.',
+        why: 'During OCP/TSD, I_IN(H2) = 1 mA max × 330 Ω = 0.33 V drop! A 3.3 V MCU falls to 2.97 V (< 3.5 V V_IN(TH) max). Use 5 V logic or a Schottky clamp (see Tab 5!).'
+      }
+    ];
+
+    let glossCat = 'all';
+
+    function renderBasicsSandbox() {
+      const vbEl = document.getElementById('bVbat');
+      const vcEl = document.getElementById('bVcl');
+      const pEl  = document.getElementById('bPower');
+      const pcbEl = document.getElementById('bPcb');
+      if (!vbEl || !vcEl || !pEl || !pcbEl) return;
+
+      // Headroom Tug-of-War (fixed example coil E_mag = 50 mJ)
+      const E_MAG = 50.0;
+      const vbat = parseFloat(vbEl.value);
+      const vcl  = parseFloat(vcEl.value);
+      const headroom = vcl - vbat;
+      const mult = vcl / headroom;
+      const ecl = E_MAG * mult;
+      const ebat = ecl - E_MAG;
+
+      document.getElementById('bValVbat').textContent = `${vbat.toFixed(1)} V`;
+      document.getElementById('bValVcl').textContent = `${Math.round(vcl)} V`;
+      document.getElementById('bHeadroom').textContent = `${headroom.toFixed(1)} V`;
+      document.getElementById('bMult').textContent = `${mult.toFixed(2)}×`;
+      document.getElementById('bEcl').textContent = `${ecl.toFixed(1)} mJ`;
+      document.getElementById('bBarMag').style.width = `${(E_MAG / ecl) * 100}%`;
+      document.getElementById('bBarBat').style.width = `${(ebat / ecl) * 100}%`;
+      document.getElementById('bBatLbl').innerHTML = `<strong style="color: var(--chart-3);">■</strong> Extra Battery Push (E<sub>bat</sub>): ${ebat.toFixed(1)} mJ`;
+      document.getElementById('bHeadroomNote').textContent = vcl <= 44
+        ? `Low clamp (${Math.round(vcl)} V) gives smaller braking headroom (${headroom.toFixed(1)} V), so the battery adds ${ebat.toFixed(1)} mJ extra heat (${((ebat/ecl)*100).toFixed(0)}% of total)! Try sliding V_CL up to 54 V.`
+        : `Higher clamp (${Math.round(vcl)} V) brakes harder (${headroom.toFixed(1)} V headroom), stopping sooner and cutting extra battery heat down to ${ebat.toFixed(1)} mJ!`;
+
+      // Thermal Pipe (T_A = 85 °C)
+      const P = parseFloat(pEl.value);
+      const pcb = pcbEl.value;
+      const rth = THETA_JA[pcb];
+      const dT = P * rth;
+      const tj = 85.0 + dT;
+      const pMax = (150.0 - 85.0) / rth;
+      const pct = Math.max(0, Math.min(100, (tj / 200.0) * 100));
+
+      document.getElementById('bValPower').textContent = `${P.toFixed(1)} W`;
+      document.getElementById('bDeltaT').textContent = `+${dT.toFixed(1)} °C`;
+      document.getElementById('bPmax').textContent = `${pMax.toFixed(2)} W`;
+      const tjEl = document.getElementById('bTjOut');
+      tjEl.textContent = `${tj.toFixed(1)} °C`;
+      const col = tj > 180 ? 'var(--error)' : tj > 150 ? 'var(--warning)' : 'var(--success)';
+      tjEl.style.color = col;
+      tjEl.style.borderColor = col;
+      const bar = document.getElementById('bThermBar');
+      bar.style.width = `${pct}%`;
+      bar.style.background = col;
+      document.getElementById('bThermNote').textContent = tj > 180
+        ? `OVER TSD (180 °C)! With ${pcb} (${rth} °C/W), ${P.toFixed(1)} W pushes the chip ${ (tj - 150).toFixed(1) } °C above its 150 °C operating limit. Upgrade PCB layers or cut power!`
+        : tj > 150
+          ? `OVER 150 °C OPERATING MAX! Safe max power on ${pcb} at 85 °C air is only ${pMax.toFixed(2)} W. Try switching PCB to 2s2p (23.3 °C/W).`
+          : `SAFE! On ${pcb} (${rth} °C/W), the chip stays ${(150 - tj).toFixed(1)} °C below the 150 °C limit (max safe steady power: ${pMax.toFixed(2)} W).`;
+    }
+
+    function renderGlossary() {
+      const q = (document.getElementById('glossSearch')?.value || '').trim().toLowerCase();
+      const grid = document.getElementById('glossGrid');
+      if (!grid) return;
+
+      document.querySelectorAll('.gloss-cat').forEach(b => {
+        const active = b.dataset.cat === glossCat;
+        b.style.background = active ? 'var(--primary)' : 'var(--secondary)';
+        b.style.color = active ? 'var(--primary-foreground)' : 'var(--secondary-foreground)';
+        b.style.borderColor = active ? 'var(--primary)' : 'var(--card-border)';
+      });
+
+      const matches = GLOSSARY_TERMS.filter(item => {
+        if (glossCat !== 'all' && item.cat !== glossCat) return false;
+        if (!q) return true;
+        return `${item.term} ${item.origin} ${item.plain} ${item.why} ${item.cat}`.toLowerCase().includes(q);
+      });
+
+      document.getElementById('glossCount').textContent = `Showing ${matches.length} / ${GLOSSARY_TERMS.length} terms`;
+      if (!matches.length) {
+        grid.innerHTML = `<div class="col-span-full text-xs text-[var(--muted-foreground)] bg-[var(--secondary)] border border-[var(--card-border)] rounded-xl p-4 text-center">No terms matched “${q}”. Try clearing the search or clicking “All (22)”.</div>`;
+        return;
+      }
+
+      grid.innerHTML = matches.map(item => {
+        const meta = GLOSS_CAT_META[item.cat];
+        return `
+          <article class="bg-[var(--secondary)] border border-[var(--card-border)] rounded-xl p-3.5 space-y-1.5 text-xs flex flex-col">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-bold text-[var(--foreground)] leading-snug">${item.term}</h3>
+              <span class="px-2 py-0.5 rounded-full font-semibold whitespace-nowrap border" style="color:${meta.color}; border-color:${meta.color};">${meta.label}</span>
+            </div>
+            <div class="font-mono text-[var(--muted-foreground)]">${item.origin}</div>
+            <p class="text-[var(--foreground)] leading-relaxed">${item.plain}</p>
+            <p class="text-[var(--muted-foreground)] leading-relaxed pt-1.5 border-t border-[var(--card-border)] mt-auto"><strong class="text-[var(--foreground)]">Why it matters:</strong> ${item.why}</p>
+          </article>
+        `;
+      }).join('');
+    }
+
+    ['bVbat', 'bVcl', 'bPower'].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', renderBasicsSandbox);
+      el.addEventListener('change', renderBasicsSandbox);
+    });
+    document.getElementById('bPcb').addEventListener('change', renderBasicsSandbox);
+    document.getElementById('glossSearch').addEventListener('input', renderGlossary);
+    document.querySelectorAll('.gloss-cat').forEach(b => b.addEventListener('click', () => {
+      glossCat = b.dataset.cat;
+      renderGlossary();
+    }));
+    document.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => {
+      setTab(b.dataset.jump);
+      if (window.scrollTo) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }));
+
+    function renderActiveTab() {
+      if (activeTab === 'basics') renderBasicsSandbox();
+      if (activeTab === 'viz') renderVizFrame();
+      if (activeTab === 'soa') renderSoa();
+      if (activeTab === 'flow') renderFlow();
+      if (activeTab === 'ref') drawZth();
+      if (activeTab === 'map') { drawSafeMap(); renderRinChecker(); }
+    }
+
+    // Boot
+    renderBasicsSandbox();
+    renderGlossary();
+    buildSoaSliders();
+    syncSoaControls();
+    buildFlowInputs();
+    renderRinChecker();
+    setVizMode('normal');
+    setTab('basics');
+
+    // Standalone light/dark theme toggle (for external browsers)
+    function syncThemeBtn() {
+      const btn = document.getElementById('themeToggleBtn');
+      if (!btn) return;
+      const isDark = document.documentElement.dataset.theme === 'dark';
+      btn.textContent = isDark ? '☀ Light Mode' : '🌙 Dark Mode';
+    }
+    const themeBtn = document.getElementById('themeToggleBtn');
+    if (themeBtn) {
+      syncThemeBtn();
+      themeBtn.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        try { localStorage.setItem('bv1lb025_theme', next); } catch (e) {}
+        syncThemeBtn();
+        window.dispatchEvent(new Event('themechange'));
+      });
+    }
+    window.addEventListener('themechange', renderActiveTab);
+    window.addEventListener('resize', renderActiveTab);
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
